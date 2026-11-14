@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Impor CSV · COLLAB HUB{% endblock %}
+{% block content %}
+<div class="content"><p class="eyebrow">DATA ENGINEERING · DATA INGESTION</p><h1>Impor CSV</h1><p class="welcome-copy">CSV dipindai dan divalidasi terlebih dahulu. File sumber tidak disimpan; hanya baris yang lolos validasi ditahan sampai konfirmasi impor.</p>
+  <form class="card form-card" method="post" enctype="multipart/form-data">{% csrf_token %}{% include "components/form_fields.html" with form=form %}<button class="button-primary" type="submit">Validasi dan pratinjau</button></form>
+  {% if batch %}<section class="card profile-panel"><h2>Pratinjau · {{ batch.source_filename }}</h2><p>{{ batch.input_rows }} baris · {{ batch.accepted_rows }} valid · {{ batch.rejected_rows }} ditolak</p>
+    {% if batch.preview %}<div class="table-scroll"><table><thead><tr>{% for key,value in batch.preview.0.items %}<th>{{ key }}</th>{% endfor %}</tr></thead><tbody>{% for row in batch.preview %}<tr>{% for key,value in row.items %}<td>{{ value }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>{% endif %}
+    {% if batch.errors %}<h3>Kesalahan baris</h3><ul class="error-list">{% for error in batch.errors %}<li>{% if error.row %}Baris {{ error.row }}: {% endif %}{{ error.error }}</li>{% endfor %}</ul>{% endif %}
+    {% if batch.accepted_rows %}<form method="post" action="{% url 'data-import-confirm' batch.pk %}">{% csrf_token %}<button class="button-primary" type="submit">Konfirmasi impor {{ batch.accepted_rows }} baris</button></form>{% endif %}
+  </section>{% endif %}
+  <section class="card profile-panel"><h2>Impor terbaru</h2>{% for batch_item in batches %}<article class="list-row"><div><strong>{{ batch_item.source_filename }}</strong><p>{{ batch_item.get_target_display }} · {{ batch_item.get_status_display }}</p><small>{{ batch_item.accepted_rows }} valid · {{ batch_item.rejected_rows }} ditolak</small></div></article>{% empty %}<p class="empty-copy">Belum ada riwayat impor.</p>{% endfor %}</section>
+</div>
+{% endblock %}

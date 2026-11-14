@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Profil · COLLAB HUB{% endblock %}
+{% block content %}
+<div class="content">
+  <section class="card profile-banner">
+    {% if profile.avatar %}<img class="avatar profile-avatar" src="{{ profile.avatar.url }}" alt="Foto {{ profile.user.get_full_name|default:profile.user.username }}">{% else %}<div class="avatar profile-avatar">{{ profile.user.first_name|default:profile.user.username|slice:":1"|upper }}</div>{% endif %}
+    <div class="profile-identity"><p class="eyebrow">{{ profile.user.get_role_display|upper }} · {{ profile.get_visibility_display|upper }}</p><h1>{{ profile.user.get_full_name|default:profile.user.username }}</h1><p>{{ profile.user.field_of_study }}{% if profile.user.institution %} · {{ profile.user.institution }}{% endif %}</p></div>
+    {% if user == profile.user %}<a class="button-primary" href="{% url 'profile-edit' %}">Edit profil</a>{% elif user.is_authenticated %}<form method="post" action="{% url 'message-start' %}">{% csrf_token %}<input type="hidden" name="user_id" value="{{ profile.user_id }}"><button class="button-primary" type="submit">Kirim pesan</button></form>{% endif %}
+  </section>
+  <div class="profile-grid">
+    <section class="card profile-panel"><div class="section-heading"><h2>Tentang saya</h2></div><p>{{ profile.bio|default:"Profil ini belum memiliki bio." }}</p><p><strong>Minat:</strong> {{ profile.interests|default:"Belum ditambahkan" }}</p><p><strong>Lokasi:</strong> {{ profile.location|default:"Belum ditambahkan" }}</p><p><strong>Ketersediaan:</strong> {% if profile.is_available %}Terbuka untuk kolaborasi{% else %}Belum tersedia{% endif %}</p></section>
+    <section class="card profile-panel"><div class="section-heading"><h2>Keterampilan</h2></div>{% if skills %}<div class="skill-list">{% for item in skills %}<span>{{ item.skill.name }} · {{ item.get_proficiency_display }}</span>{% endfor %}</div>{% else %}<p class="empty-copy">Belum ada keterampilan pada profil.</p>{% endif %}</section>
+  </div>
+  <section class="card profile-panel"><div class="section-heading"><h2>Portofolio</h2>{% if user == profile.user %}<a class="text-link" href="{% url 'portfolio-add' %}">Tambah item</a>{% endif %}</div>
+    {% for item in profile.user.portfolio_items.all %}<article class="list-row"><div><h3>{{ item.title }}</h3><p>{{ item.description }}</p>{% if item.role %}<small>{{ item.role }}</small>{% endif %}{% if item.url %}<p><a class="text-link" href="{{ item.url }}" target="_blank" rel="noopener noreferrer">Buka karya ↗</a></p>{% endif %}</div>{% if user == profile.user %}<div class="detail-actions"><a class="text-link" href="{% url 'portfolio-edit' item.id %}">Edit</a><form method="post" action="{% url 'portfolio-delete' item.id %}">{% csrf_token %}<button class="text-button danger" type="submit">Hapus</button></form></div>{% endif %}</article>{% empty %}<p class="empty-copy">Belum ada item portofolio.</p>{% endfor %}
+  </section>
+  <section class="card profile-panel"><div class="section-heading"><h2>Pencapaian</h2>{% if user == profile.user %}<a class="text-link" href="{% url 'achievement-add' %}">Tambah pencapaian</a>{% endif %}</div>
+    {% for item in profile.user.achievements.all %}<article class="list-row"><div><h3>{{ item.title }}</h3><p>{{ item.issuer }}{% if item.awarded_on %} · {{ item.awarded_on|date:"F Y" }}{% endif %}</p>{% if item.proof_url %}<a class="text-link" href="{{ item.proof_url }}" target="_blank" rel="noopener noreferrer">Bukti ↗</a>{% endif %}</div></article>{% empty %}<p class="empty-copy">Belum ada pencapaian.</p>{% endfor %}
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,11 @@
+from django.urls import path
+
+from . import views
+
+urlpatterns = [
+    path("", views.dashboard, name="data-engineering-dashboard"),
+    path("imports/", views.imports, name="data-imports"),
+    path("imports/<int:batch_id>/confirm/", views.confirm_import, name="data-import-confirm"),
+    path("pipeline/run/", views.run_pipeline, name="data-pipeline-run"),
+    path("export/skills.csv", views.export_skills, name="data-export-skills"),
+]

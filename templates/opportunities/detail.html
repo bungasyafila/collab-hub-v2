@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}{{ opportunity.title }} · COLLAB HUB{% endblock %}
+{% block content %}
+<div class="content narrow-content">
+  <p class="eyebrow">{{ opportunity.get_category_display|upper }} · DETAIL PELUANG</p>
+  <article class="card detail-card">
+    <span class="category-pill">{{ opportunity.get_category_display }}</span>
+    <h1>{{ opportunity.title }}</h1>
+    <p class="opportunity-org">{{ opportunity.organization }}{% if opportunity.location %} · {{ opportunity.location }}{% endif %}</p>
+    <p>{{ opportunity.summary }}</p>
+    <div class="detail-facts"><span><strong>Tenggat</strong>{{ opportunity.deadline|date:"j F Y" }}</span><span><strong>Status</strong>{{ opportunity.get_status_display }}</span><span><strong>Diperiksa</strong>{{ opportunity.checked_at|date:"j M Y" }}</span></div>
+    <h2>Deskripsi</h2><div class="rich-copy">{{ opportunity.description|linebreaks }}</div>
+    {% if opportunity.eligibility %}<h2>Persyaratan</h2><p>{{ opportunity.eligibility }}</p>{% endif %}
+    <h2>Keterampilan yang dibutuhkan</h2>
+    {% for skill in opportunity.skills.all %}<span class="skill-chip">{{ skill.name }}</span>{% empty %}<p class="empty-copy">Belum ada keterampilan spesifik yang dicantumkan.</p>{% endfor %}
+    <p><strong>Sumber:</strong> <a class="text-link" href="{{ opportunity.source_url }}" target="_blank" rel="noopener noreferrer">{{ opportunity.source_name }} ↗</a></p>
+    {% if user.is_authenticated %}
+      <div class="detail-actions">
+        <form method="post">{% csrf_token %}<button class="button-secondary" name="action" value="{% if saved %}unsave{% else %}save{% endif %}" type="submit">{% if saved %}Hapus simpanan{% else %}Simpan peluang{% endif %}</button></form>
+        {% if opportunity.owner_id == user.id or user.is_superuser %}<a class="button-secondary" href="{% url 'opportunity-edit' opportunity.slug %}">Edit</a><a class="button-secondary" href="{% url 'manage-applications' opportunity.slug %}">Kelola lamaran ({{ opportunity.applications.count }})</a><a class="button-secondary danger-link" href="{% url 'opportunity-delete' opportunity.slug %}">Hapus</a>{% endif %}
+      </div>
+    {% endif %}
+  </article>
+  {% if user.is_authenticated and opportunity.owner_id != user.id and opportunity.status == 'open' %}
+    <form class="card form-card" method="post"><h2>Ajukan lamaran</h2>{% csrf_token %}
+      {% if application and application.status != 'withdrawn' %}<p class="status-pill">Lamaranmu: {{ application.get_status_display }}</p>
+      {% else %}{% include "components/form_fields.html" with form=form %}<button class="button-primary" type="submit" name="action" value="apply">Kirim lamaran</button>{% endif %}
+    </form>
+  {% elif not user.is_authenticated %}<section class="card empty-panel"><p><a class="text-link" href="{% url 'login' %}">Masuk</a> untuk menyimpan peluang atau mengajukan lamaran.</p></section>{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,58 @@
+{% load static %}
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f0e8">
+  <title>{% block title %}COLLAB HUB{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  <link rel="stylesheet" href="{% static 'css/domain.css' %}">
+  <link rel="stylesheet" href="{% static 'css/ui-improvements.css' %}">
+  {% block extra_styles %}{% endblock %}
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Navigasi utama">
+      <a class="brand" href="{% url 'home' %}"><span class="brand-mark" aria-hidden="true">C</span><span>COLLAB HUB</span></a>
+      <p class="nav-caption">RUANG KOLABORASI</p>
+      <nav class="nav-list" aria-label="Menu utama">
+        <a class="nav-item{% if active_nav.home %} active{% endif %}" data-nav="home" href="{% url 'home' %}"{% if active_nav.home %} aria-current="page"{% endif %}><span aria-hidden="true">⌂</span>Beranda</a>
+        <a class="nav-item{% if active_nav.community %} active{% endif %}" data-nav="community" href="{% url 'community-feed' %}"{% if active_nav.community %} aria-current="page"{% endif %}><span aria-hidden="true">▤</span>Komunitas</a>
+        <a class="nav-item{% if active_nav.people %} active{% endif %}" data-nav="people" href="{% url 'people-search' %}"{% if active_nav.people %} aria-current="page"{% endif %}><span aria-hidden="true">◎</span>Temukan orang</a>
+        <a class="nav-item{% if active_nav.opportunities %} active{% endif %}" data-nav="opportunities" href="{% url 'opportunity-list' %}"{% if active_nav.opportunities %} aria-current="page"{% endif %}><span aria-hidden="true">◇</span>Peluang</a>
+        <a class="nav-item{% if active_nav.projects %} active{% endif %}" data-nav="projects" href="{% url 'project-list' %}"{% if active_nav.projects %} aria-current="page"{% endif %}><span aria-hidden="true">▧</span>Proyek</a>
+        <a class="nav-item{% if active_nav.messages %} active{% endif %}" data-nav="messages" href="{% url 'inbox' %}"{% if active_nav.messages %} aria-current="page"{% endif %}><span aria-hidden="true">✉</span>Pesan</a>
+        {% if user.is_authenticated %}<a class="nav-item{% if active_nav.recommendations %} active{% endif %}" data-nav="recommendations" href="{% url 'recommendations' %}"{% if active_nav.recommendations %} aria-current="page"{% endif %}><span aria-hidden="true">✧</span>Rekomendasi</a>{% endif %}
+        {% if user.is_superuser %}
+          <p class="nav-caption admin-nav-caption">ADMINISTRASI</p>
+          <a class="nav-item{% if active_nav.user_management %} active{% endif %}" data-nav="user_management" href="{% url 'user-management' %}"{% if active_nav.user_management %} aria-current="page"{% endif %}><span aria-hidden="true">♙</span>Manajemen Pengguna</a>
+          <a class="nav-item{% if active_nav.analytics %} active{% endif %}" data-nav="analytics" href="{% url 'analytics-dashboard' %}"{% if active_nav.analytics %} aria-current="page"{% endif %}><span aria-hidden="true">▥</span>DSA Analytics</a>
+          <a class="nav-item{% if active_nav.data_engineering %} active{% endif %}" data-nav="data_engineering" href="{% url 'data-engineering-dashboard' %}"{% if active_nav.data_engineering %} aria-current="page"{% endif %}><span aria-hidden="true">◫</span>Kualitas Data</a>
+          <a class="nav-item{% if active_nav.admin_settings %} active{% endif %}" data-nav="admin_settings" href="{% url 'admin:index' %}"{% if active_nav.admin_settings %} aria-current="page"{% endif %}><span aria-hidden="true">⚙</span>Pengaturan Administrasi</a>
+        {% endif %}
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="sidebar-note"><strong>Temukan rekan yang tepat</strong><p>Bangun profil dan temukan kolaborasi yang sesuai dengan minatmu.</p></div>
+        <div class="sidebar-user"><span class="avatar">{% if user.is_authenticated %}{{ user.first_name|default:user.username|slice:":1"|upper }}{% else %}CH{% endif %}</span><span><strong>{% if user.is_authenticated %}{{ user.get_full_name|default:user.username }}{% else %}Selamat datang{% endif %}</strong><small>{% if user.is_superuser %}Administrator{% elif user.is_authenticated %}{{ user.get_role_display }}{% else %}Kolaborasi dimulai di sini{% endif %}</small></span></div>
+      </div>
+    </aside>
+    <main class="main-area">
+      <header class="topbar"><form class="search-box" role="search" action="{% url 'opportunity-list' %}" method="get"><span aria-hidden="true">⌕</span><input type="search" name="q" placeholder="Cari peluang..." aria-label="Cari peluang"></form><div class="account-actions">{% if user.is_authenticated %}<a class="top-link" href="{% url 'notifications' %}">Notifikasi{% if unread_notifications_count %} ({{ unread_notifications_count }}){% endif %}</a><a class="top-link" href="{% url 'profile' %}">{{ user.get_full_name|default:user.username }}</a><form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="text-button" type="submit">Keluar</button></form>{% else %}<a class="top-link" href="{% url 'login' %}">Masuk</a><a class="button-small" href="{% url 'register' %}">Daftar</a>{% endif %}</div></header>
+      {% if messages %}<div class="messages" role="status">{% for message in messages %}<p class="message {{ message.tags }}">{{ message }}</p>{% endfor %}</div>{% endif %}
+      {% block content %}{% endblock %}
+    </main>
+    <details class="mobile-more"><summary class="{% if active_nav.projects or active_nav.messages or active_nav.recommendations or active_nav.user_management or active_nav.analytics or active_nav.data_engineering or active_nav.admin_settings %}active{% endif %}"><span aria-hidden="true">•••</span><span>Lainnya</span></summary><div class="mobile-more-menu">
+      <a href="{% url 'project-list' %}"{% if active_nav.projects %} aria-current="page"{% endif %}>Proyek</a><a href="{% url 'inbox' %}"{% if active_nav.messages %} aria-current="page"{% endif %}>Pesan</a>{% if user.is_authenticated %}<a href="{% url 'recommendations' %}"{% if active_nav.recommendations %} aria-current="page"{% endif %}>Rekomendasi</a>{% endif %}
+      {% if user.is_superuser %}<hr><a href="{% url 'user-management' %}"{% if active_nav.user_management %} aria-current="page"{% endif %}>Manajemen Pengguna</a><a href="{% url 'analytics-dashboard' %}"{% if active_nav.analytics %} aria-current="page"{% endif %}>DSA Analytics</a><a href="{% url 'data-engineering-dashboard' %}"{% if active_nav.data_engineering %} aria-current="page"{% endif %}>Kualitas Data</a><a href="{% url 'admin:index' %}"{% if active_nav.admin_settings %} aria-current="page"{% endif %}>Pengaturan Administrasi</a>{% endif %}
+    </div></details>
+    <nav class="mobile-nav" aria-label="Navigasi mobile">
+      <a data-nav="home" class="{% if active_nav.home %}active{% endif %}" href="{% url 'home' %}"{% if active_nav.home %} aria-current="page"{% endif %}>⌂<span>Beranda</span></a>
+      <a data-nav="community" class="{% if active_nav.community %}active{% endif %}" href="{% url 'community-feed' %}"{% if active_nav.community %} aria-current="page"{% endif %}>▤<span>Komunitas</span></a>
+      <a data-nav="people" class="{% if active_nav.people %}active{% endif %}" href="{% url 'people-search' %}"{% if active_nav.people %} aria-current="page"{% endif %}>◎<span>Temukan</span></a>
+      <a data-nav="opportunities" class="{% if active_nav.opportunities %}active{% endif %}" href="{% url 'opportunity-list' %}"{% if active_nav.opportunities %} aria-current="page"{% endif %}>◇<span>Peluang</span></a>
+      <a data-nav="profile" class="{% if active_nav.profile %}active{% endif %}" href="{% if user.is_authenticated %}{% url 'profile' %}{% else %}{% url 'login' %}{% endif %}"{% if active_nav.profile %} aria-current="page"{% endif %}>◉<span>Profil</span></a>
+    </nav>
+  </div>
+</body>
+</html>

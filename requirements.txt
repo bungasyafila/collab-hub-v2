@@ -1,0 +1,7 @@
+Django==5.2.8
+Pillow==13.0.0
+numpy==2.5.4
+pandas==3.1.1
+scipy==1.18.1
+scikit-learn==1.9.1
+plotly==7.1.0

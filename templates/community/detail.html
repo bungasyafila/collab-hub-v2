@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Diskusi komunitas · COLLAB HUB{% endblock %}
+{% block content %}
+<div class="content narrow-content">
+  <article class="card post-card"><div class="post-author"><span class="avatar">{{ post.author.first_name|default:post.author.username|slice:":1"|upper }}</span><div><strong>{{ post.author.get_full_name|default:post.author.username }}</strong><small>{{ post.created_at|date:"j M Y, H:i" }}</small></div></div>
+    <p class="post-content">{{ post.content|linebreaksbr }}</p>{% if post.image %}<img class="post-image" src="{{ post.image.url }}" alt="Gambar pada postingan">{% endif %}
+    <form method="post" action="{% url 'post-react' post.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{% url 'post-detail' post.pk %}"><button class="text-button" type="submit">{% if reacted %}♥{% else %}♡{% endif %} {{ post.reaction_count }} suka</button></form>
+    <h2>Komentar</h2>{% for comment in comments %}<div class="comment-row"><strong>{{ comment.author.get_full_name|default:comment.author.username }}</strong><small>{{ comment.created_at|date:"j M, H:i" }}</small><p>{{ comment.content }}</p>
+      {% for reply in comment.replies.all %}<div class="comment-reply"><strong>{{ reply.author.get_full_name|default:reply.author.username }}</strong><p>{{ reply.content }}</p></div>{% endfor %}
+      {% if user.is_authenticated %}<form class="comment-inline" method="post" action="{% url 'comment-create' post.pk %}">{% csrf_token %}<input type="hidden" name="parent_id" value="{{ comment.pk }}"><input type="text" name="content" maxlength="2000" placeholder="Balas komentar..." required><button class="text-button" type="submit">Balas</button></form>{% endif %}
+    </div>{% empty %}<p class="empty-copy">Belum ada komentar.</p>{% endfor %}
+    {% if user.is_authenticated %}<form class="comment-inline" method="post" action="{% url 'comment-create' post.pk %}">{% csrf_token %}{{ comment_form.content }}<button class="text-button" type="submit">Kirim</button></form>{% endif %}
+  </article><p><a class="text-link" href="{% url 'community-feed' %}">← Kembali ke komunitas</a></p>
+</div>
+{% endblock %}

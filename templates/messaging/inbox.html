@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Pesan · COLLAB HUB{% endblock %}
+{% block content %}
+<div class="content"><div class="welcome"><div><p class="eyebrow">CONNECT · MESSAGES</p><h1>Pesan</h1></div><a class="button-primary" href="{% url 'group-conversation-create' %}">+ Buat grup</a></div>
+  <section class="card profile-panel">{% for conversation in conversations %}<a class="list-row conversation-row" href="{% url 'conversation-detail' conversation.pk %}"><div><h2>{{ conversation.title|default:"Percakapan" }}</h2><p>{% for member in conversation.memberships.all %}{% if member.user != user %}{{ member.user.get_full_name|default:member.user.username }}{% if not forloop.last %}, {% endif %}{% endif %}{% endfor %}</p><small>{% if conversation.last_message_at %}Pesan terakhir {{ conversation.last_message_at|date:"j M, H:i" }}{% else %}Belum ada pesan{% endif %}</small></div><span>→</span></a>{% empty %}<div class="empty-panel"><h2>Belum ada percakapan</h2><p>Kunjungi profil anggota untuk memulai percakapan.</p><a class="text-link" href="{% url 'people-search' %}">Temukan rekan →</a></div>{% endfor %}</section>
+</div>
+{% endblock %}

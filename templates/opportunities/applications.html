@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Lamaran saya · COLLAB HUB{% endblock %}
+{% block content %}
+<div class="content">
+  <p class="eyebrow">KOLABORASI SAYA</p><h1>Lamaran peluang</h1>
+  <section class="card profile-panel">
+    {% for item in applications %}
+      <article class="list-row">
+        <div><h2><a href="{% url 'opportunity-detail' item.opportunity.slug %}">{{ item.opportunity.title }}</a></h2><p>{{ item.opportunity.organization }} · Diajukan {{ item.created_at|date:"j M Y" }}</p><span class="category-pill">{{ item.get_status_display }}</span></div>
+        {% if item.status == 'pending' %}<form method="post" action="{% url 'application-withdraw' item.pk %}">{% csrf_token %}<button class="text-button danger" type="submit">Batalkan lamaran</button></form>{% endif %}
+      </article>
+    {% empty %}<p class="empty-copy">Kamu belum mengajukan lamaran.</p>{% endfor %}
+  </section>
+</div>
+{% endblock %}

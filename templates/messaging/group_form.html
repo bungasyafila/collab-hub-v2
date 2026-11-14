@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block title %}Buat grup pesan · COLLAB HUB{% endblock %}
+{% block content %}
+<div class="content narrow-content"><p class="eyebrow">MESSAGES</p><h1>Buat percakapan grup</h1><form class="card form-card" method="post">{% csrf_token %}{% include "components/form_fields.html" with form=form %}<button class="button-primary" type="submit">Buat grup</button></form></div>
+{% endblock %}
