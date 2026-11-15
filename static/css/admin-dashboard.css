@@ -1,2 +1,167 @@
-.admin-nav-caption{margin:18px 0 7px;padding-top:14px;border-top:1px solid #e2ddd3}.admin-summary-grid{grid-template-columns:repeat(7,minmax(0,1fr))}.admin-chart-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.admin-chart-grid .chart-card{padding:19px;min-width:0}.admin-chart-grid .chart-card h2{font-size:14px;margin-bottom:8px}.admin-chart-grid .empty-copy{padding:20px 0}.admin-table-card{padding:20px;margin-top:20px}.admin-table-card .section-heading{margin-bottom:12px}.admin-table-card .section-heading h2{font-size:16px;margin:0 0 4px}.admin-table-card .section-heading p{font-size:11px;color:var(--muted);margin:0}.admin-table-card table{min-width:850px}.admin-table-card td{vertical-align:middle}.admin-table-card td small{display:block;margin-top:4px}.superuser-badge{color:#7154ae;font-size:8px;font-weight:900;letter-spacing:.06em}.account-status{display:inline-flex;padding:4px 8px;border-radius:999px;background:#e6f4ed;color:#25714b;font-size:9px;font-weight:800}.account-status.is-inactive{background:#fff0ed;color:#a84239}.admin-page-heading{display:flex;align-items:center;justify-content:space-between;gap:16px}.admin-page-heading h1{margin-bottom:6px}.admin-detail-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:16px;margin:20px 0}.admin-detail-grid .profile-panel{margin:0}.account-details{display:grid;grid-template-columns:minmax(120px,.7fr) minmax(0,1.3fr);gap:10px 14px;margin:15px 0}.account-details dt{color:var(--muted);font-size:11px}.account-details dd{margin:0;font-size:11px;overflow-wrap:anywhere}.admin-skill-list{display:grid;gap:8px}.admin-skill-list>div,.admin-project-list article{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.admin-skill-list>div:last-child,.admin-project-list article:last-child{border-bottom:0}.admin-skill-list strong,.admin-skill-list span{font-size:11px}.admin-skill-list span{color:var(--muted)}.admin-project-list strong{font-size:12px}.admin-project-list p{font-size:10px;color:var(--muted);margin:3px 0 0}.admin-checkbox-field{grid-template-columns:auto 1fr;align-items:center}.admin-checkbox-field input{width:17px;height:17px}.admin-checkbox-field label{margin:0}.filter-bar .text-link{align-self:center;font-size:10px}
-@media(max-width:1150px){.admin-summary-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(max-width:800px){.admin-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-chart-grid,.admin-detail-grid{grid-template-columns:1fr}.admin-page-heading{align-items:flex-start;flex-direction:column}}@media(max-width:650px){.admin-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.account-details{grid-template-columns:1fr;gap:4px}.account-details dd{margin-bottom:8px}}
+/* ==========================================================================
+   COLLAB HUB v2 — PLATFORM SUPERUSER ADMIN CONSOLE & USER GOVERNANCE
+   Inspired by Stitch "platform_superuser_admin_console_collab_hub_desktop"
+   ========================================================================== */
+
+.admin-grid-layout {
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  gap: 24px;
+  align-items: start;
+}
+
+@media (max-width: 1040px) {
+  .admin-grid-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.admin-kpi-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.admin-kpi-card {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.admin-kpi-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.admin-kpi-title {
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-subtle);
+}
+
+.admin-kpi-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-md);
+  background-color: var(--surface-subtle);
+  color: var(--cobalt);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.admin-kpi-value {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--text-main);
+  letter-spacing: -0.03em;
+}
+
+.admin-kpi-subtext {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* Side Rail Widgets */
+.admin-side-rail {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.admin-side-card {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  box-shadow: var(--shadow-card);
+}
+
+.admin-side-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-main);
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sso-sync-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: 12.5px;
+}
+
+.sso-sync-item:last-child {
+  border-bottom: none;
+}
+
+.sso-sync-name {
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.audit-log-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.audit-log-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 12px;
+  line-height: 1.45;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.audit-log-item:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.audit-log-icon {
+  color: var(--cobalt);
+  font-size: 16px;
+  margin-top: 1px;
+}
+
+.audit-log-time {
+  font-size: 11px;
+  color: var(--text-subtle);
+}
+
+/* User Management Filter Form */
+.user-filter-box {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 18px 20px;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.user-filter-box input,
+.user-filter-box select {
+  height: 38px;
+}

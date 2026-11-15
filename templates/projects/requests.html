@@ -1,1 +1,97 @@
-{% extends "base.html" %}{% block title %}Permintaan proyek · COLLAB HUB{% endblock %}{% block content %}<div class="content"><p class="eyebrow">PROJECT WORKSPACE</p><h1>Permintaan kolaborasi</h1><section class="card profile-panel"><h2>Permintaan masuk</h2>{% for item in incoming %}<article class="list-row"><div><a class="text-link" href="{% url 'public-profile' item.requester_id %}">{{ item.requester.get_full_name|default:item.requester.username }}</a><p>Meminta bergabung: {{ item.project.title }}</p><p>{{ item.message|default:"Tidak ada pesan pengantar." }}</p></div><form method="post">{% csrf_token %}<input type="hidden" name="request_id" value="{{ item.pk }}"><button class="button-primary" name="decision" value="accept">Terima</button> <button class="text-button danger" name="decision" value="reject">Tolak</button></form></article>{% empty %}<p class="empty-copy">Belum ada permintaan masuk.</p>{% endfor %}</section><section class="card profile-panel"><h2>Permintaan saya</h2>{% for item in sent %}<article class="list-row"><div><a class="text-link" href="{% url 'project-detail' item.project.slug %}">{{ item.project.title }}</a><p>{{ item.get_status_display }} · {{ item.created_at|date:"j M Y" }}</p></div></article>{% empty %}<p class="empty-copy">Kamu belum mengirim permintaan.</p>{% endfor %}</section></div>{% endblock %}
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Permintaan Kolaborasi Proyek · COLLAB HUB{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="page-header-copy">
+    <span class="eyebrow">JARINGAN KOLABORASI</span>
+    <h1 class="page-title">Permintaan Bergabung Proyek</h1>
+    <p class="page-description">Kelola permohonan keanggotaan masuk untuk proyek Anda serta lacak status pengajuan Anda.</p>
+  </div>
+  <div class="page-header-actions">
+    <a class="btn btn-secondary btn-sm" href="{% url 'project-list' %}">
+      <span class="material-symbols-outlined">science</span>
+      <span>Daftar Proyek</span>
+    </a>
+  </div>
+</div>
+
+<div class="admin-grid-layout" style="margin-bottom: 24px;">
+  <!-- Incoming Requests -->
+  <div class="card">
+    <h3 style="font-size:16px; font-weight:700; margin-bottom:14px; display:flex; align-items:center; gap:8px;">
+      <span class="material-symbols-outlined" style="color:var(--cobalt);">inbox</span>
+      <span>Permintaan Masuk ke Proyek Saya</span>
+    </h3>
+
+    <div style="display:flex; flex-direction:column; gap:12px;">
+      {% for item in incoming %}
+      <div style="padding:14px; background-color:var(--surface-subtle); border:1px solid var(--border); border-radius:var(--radius-md);">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:8px;">
+          <div>
+            <h4 style="font-size:14px; font-weight:700; margin:0 0 2px;">
+              <a href="{% url 'public-profile' item.requester_id %}">{{ item.requester.get_full_name|default:item.requester.username }}</a>
+            </h4>
+            <span style="font-size:12px; color:var(--text-muted);">
+              Meminta bergabung ke: <strong>{{ item.project.title }}</strong>
+            </span>
+          </div>
+          <span class="badge badge-student">{{ item.created_at|date:"j M Y" }}</span>
+        </div>
+
+        <p style="font-size:12.5px; color:var(--text-main); margin-bottom:12px; line-height:1.45;">
+          {{ item.message|default:"(Tidak ada pesan pengantar tambahan)" }}
+        </p>
+
+        <form method="post" style="display:flex; gap:8px;">
+          {% csrf_token %}
+          <input type="hidden" name="request_id" value="{{ item.pk }}">
+          <button class="btn btn-primary btn-sm" name="decision" value="accept">
+            <span class="material-symbols-outlined" style="font-size:14px;">check</span>
+            <span>Terima</span>
+          </button>
+          <button class="btn btn-danger btn-sm" name="decision" value="reject">
+            <span class="material-symbols-outlined" style="font-size:14px;">close</span>
+            <span>Tolak</span>
+          </button>
+        </form>
+      </div>
+      {% empty %}
+      <div class="empty-state" style="padding:24px;">
+        <span style="font-size:13px; color:var(--text-subtle);">Belum ada permintaan masuk yang tertunda.</span>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Outgoing / Sent Requests -->
+  <div class="card">
+    <h3 style="font-size:16px; font-weight:700; margin-bottom:14px; display:flex; align-items:center; gap:8px;">
+      <span class="material-symbols-outlined" style="color:var(--cobalt);">outbox</span>
+      <span>Permintaan yang Saya Kirim</span>
+    </h3>
+
+    <div style="display:flex; flex-direction:column; gap:10px;">
+      {% for item in sent %}
+      <div style="padding:12px; background-color:var(--surface-subtle); border:1px solid var(--border-subtle); border-radius:var(--radius-md);">
+        <h4 style="font-size:13.5px; font-weight:700; margin:0 0 4px;">
+          <a href="{% url 'project-detail' item.project.slug %}">{{ item.project.title }}</a>
+        </h4>
+        <div style="display:flex; justify-content:space-between; align-items:center; font-size:11.5px; color:var(--text-muted);">
+          <span>Diajukan {{ item.created_at|date:"j M Y" }}</span>
+          <span class="badge {% if item.status == 'accepted' %}badge-success{% elif item.status == 'rejected' %}badge-warning{% else %}badge-student{% endif %}">
+            {{ item.get_status_display }}
+          </span>
+        </div>
+      </div>
+      {% empty %}
+      <div class="empty-state" style="padding:20px;">
+        <span style="font-size:12.5px; color:var(--text-subtle);">Anda belum mengirim permohonan ke proyek manapun.</span>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,159 @@
+<div class="home-dashboard">
+  <section class="home-hero" aria-labelledby="home-title">
+    <div class="home-hero-glow home-hero-glow-one" aria-hidden="true"></div>
+    <div class="home-hero-glow home-hero-glow-two" aria-hidden="true"></div>
+    <div class="home-hero-main">
+      <div class="home-hero-meta">
+        <span class="home-chip home-chip-primary"><span class="home-status-dot"></span>Ruang kolaborasi akademik</span>
+        {% if user.is_authenticated and user.institution %}
+        <span class="home-chip">{{ user.institution }}</span>
+        {% endif %}
+      </div>
+      <p class="home-kicker">COLLAB HUB · WORKSPACE</p>
+      <h1 id="home-title">
+        {% if user.is_authenticated %}Selamat datang, {{ user.first_name|default:user.username }}{% else %}Temukan rekan untuk riset berikutnya{% endif %}
+      </h1>
+      <p class="home-hero-copy">
+        Temukan proyek, peluang, dan komunitas akademik untuk mengembangkan gagasan bersama.
+      </p>
+      <div class="home-hero-actions">
+        <a class="btn btn-primary" href="{% if user.is_authenticated %}{% url 'project-create' %}{% else %}{% url 'register' %}{% endif %}">
+          <span class="material-symbols-outlined">add</span>
+          <span>{% if user.is_authenticated %}Buat proyek{% else %}Gabung sekarang{% endif %}</span>
+        </a>
+        <a class="btn btn-secondary" href="{% url 'people-search' %}">
+          <span class="material-symbols-outlined">group_search</span>
+          <span>Temukan rekan</span>
+        </a>
+      </div>
+    </div>
+    <div class="home-hero-art" aria-hidden="true">
+      <div class="home-orbit home-orbit-a"></div>
+      <div class="home-orbit home-orbit-b"></div>
+      <div class="home-orbit-core"><span class="material-symbols-outlined">hub</span></div>
+      <span class="home-orbit-node home-node-a material-symbols-outlined">science</span>
+      <span class="home-orbit-node home-node-b material-symbols-outlined">groups</span>
+    </div>
+  </section>
+
+  <section class="home-metrics" aria-label="Ringkasan platform">
+    <article class="home-metric">
+      <span class="home-metric-icon"><span class="material-symbols-outlined">groups</span></span>
+      <span class="home-metric-label">Civitas terhubung</span>
+      <strong>{{ stats.users }}</strong>
+      <span class="home-metric-note">anggota terdaftar</span>
+    </article>
+    <article class="home-metric">
+      <span class="home-metric-icon home-metric-icon-blue"><span class="material-symbols-outlined">campaign</span></span>
+      <span class="home-metric-label">Peluang terbuka</span>
+      <strong>{{ stats.opportunities }}</strong>
+      <span class="home-metric-note">masih menerima kolaborasi</span>
+    </article>
+    <article class="home-metric">
+      <span class="home-metric-icon home-metric-icon-sand"><span class="material-symbols-outlined">science</span></span>
+      <span class="home-metric-label">Proyek aktif</span>
+      <strong>{{ stats.projects }}</strong>
+      <span class="home-metric-note">inisiatif akademik</span>
+    </article>
+  </section>
+
+  <div class="home-workspace">
+    <main class="home-primary-column">
+      <section class="home-section" aria-labelledby="home-projects-title">
+        <div class="home-section-heading">
+          <div>
+            <span class="home-section-kicker">RUANG KERJA</span>
+            <h2 id="home-projects-title">Proyek kolaborasi</h2>
+            <p>Inisiatif terbaru yang terbuka untuk dilihat.</p>
+          </div>
+          <a class="home-text-link" href="{% url 'project-list' %}">Semua proyek <span class="material-symbols-outlined">arrow_forward</span></a>
+        </div>
+        <div class="home-project-list">
+          {% for project in recent_projects %}
+          <article class="home-project-card">
+            <div class="home-project-icon"><span class="material-symbols-outlined">biotech</span></div>
+            <div class="home-project-content">
+              <div class="home-project-meta">
+                <span class="home-tag">{{ project.category|default:"Proyek akademik" }}</span>
+                <span class="home-project-status"><i></i>{{ project.get_status_display }}</span>
+              </div>
+              <h3><a href="{% url 'project-detail' project.slug %}">{{ project.title }}</a></h3>
+              <p>{{ project.description|truncatechars:150 }}</p>
+              <div class="home-project-footer">
+                <span class="home-owner-avatar">{{ project.owner.first_name|default:project.owner.username|slice:":1"|upper }}</span>
+                <span>{{ project.owner.get_full_name|default:project.owner.username }}</span>
+                <span class="home-member-count"><span class="material-symbols-outlined">group</span>{{ project.member_count }} anggota</span>
+              </div>
+            </div>
+            <a class="home-card-arrow" href="{% url 'project-detail' project.slug %}" aria-label="Lihat {{ project.title }}"><span class="material-symbols-outlined">north_east</span></a>
+          </article>
+          {% empty %}
+          <div class="home-empty-state">
+            <span class="material-symbols-outlined">science</span>
+            <h3>Belum ada proyek publik</h3>
+            <p>Mulai inisiatif dan undang rekan untuk berkolaborasi.</p>
+            {% if user.is_authenticated %}<a class="btn btn-primary btn-sm" href="{% url 'project-create' %}">Buat proyek pertama</a>{% endif %}
+          </div>
+          {% endfor %}
+        </div>
+      </section>
+
+      <section class="home-section home-opportunities" aria-labelledby="home-opportunities-title">
+        <div class="home-section-heading">
+          <div>
+            <span class="home-section-kicker">PELUANG KOLABORASI</span>
+            <h2 id="home-opportunities-title">Peluang & hibah</h2>
+          </div>
+          <a class="home-text-link" href="{% url 'opportunity-list' %}">Jelajahi semua <span class="material-symbols-outlined">arrow_forward</span></a>
+        </div>
+        <div class="home-opportunity-list">
+          {% for opportunity in opportunities %}
+          <a class="home-opportunity-row" href="{% url 'opportunity-detail' opportunity.slug %}">
+            <span class="home-opportunity-icon"><span class="material-symbols-outlined">workspace_premium</span></span>
+            <span class="home-opportunity-info">
+              <strong>{{ opportunity.title }}</strong>
+              <span>{{ opportunity.organization }} · {{ opportunity.get_category_display }}</span>
+            </span>
+            <span class="home-deadline"><small>TENGGAT</small><strong>{{ opportunity.deadline|date:"j M Y" }}</strong></span>
+            <span class="material-symbols-outlined home-opportunity-arrow">chevron_right</span>
+          </a>
+          {% empty %}
+          <div class="home-empty-inline">Belum ada peluang aktif. Peluang baru akan muncul di sini.</div>
+          {% endfor %}
+        </div>
+      </section>
+    </main>
+
+    <aside class="home-rail">
+      <section class="home-rail-card" aria-labelledby="home-toolkit-title">
+        <div class="home-rail-heading">
+          <span class="home-rail-heading-icon material-symbols-outlined">apps</span>
+          <div><span class="home-section-kicker">MULAI BERGERAK</span><h2 id="home-toolkit-title">Akses cepat</h2></div>
+        </div>
+        <nav class="home-toolkit" aria-label="Akses cepat">
+          <a href="{% url 'people-search' %}"><span class="home-toolkit-icon"><span class="material-symbols-outlined">person_search</span></span><span><strong>Temukan rekan</strong><small>Cari berdasarkan keahlian</small></span><span class="material-symbols-outlined">arrow_forward</span></a>
+          <a href="{% url 'project-list' %}"><span class="home-toolkit-icon"><span class="material-symbols-outlined">folder_open</span></span><span><strong>Jelajahi proyek</strong><small>Lihat inisiatif terbaru</small></span><span class="material-symbols-outlined">arrow_forward</span></a>
+          <a href="{% url 'opportunity-list' %}"><span class="home-toolkit-icon"><span class="material-symbols-outlined">lightbulb</span></span><span><strong>Cari peluang</strong><small>Hibah dan kompetisi</small></span><span class="material-symbols-outlined">arrow_forward</span></a>
+          <a href="{% url 'community-feed' %}"><span class="home-toolkit-icon"><span class="material-symbols-outlined">forum</span></span><span><strong>Komunitas</strong><small>Diskusi sivitas akademika</small></span><span class="material-symbols-outlined">arrow_forward</span></a>
+        </nav>
+      </section>
+
+      {% if user.is_authenticated and recommendation_preview %}
+      <section class="home-rail-card home-recommendation-card">
+        <div class="home-rail-heading">
+          <span class="home-rail-heading-icon material-symbols-outlined">auto_awesome</span>
+          <div><span class="home-section-kicker">BERDASARKAN PROFIL</span><h2>Rekomendasi untukmu</h2></div>
+        </div>
+        {% for item in recommendation_preview|slice:":2" %}
+        <a class="home-recommendation" href="{{ item.target_url }}?event={{ item.pk }}">
+          <span class="home-recommendation-score">{{ item.score|floatformat:2 }}</span>
+          <span><strong>{{ item.target_label }}</strong><small>{{ item.get_target_kind_display }}</small></span>
+          <span class="material-symbols-outlined">arrow_outward</span>
+        </a>
+        {% endfor %}
+        <a class="home-recommendation-more" href="{% url 'recommendations' %}">Lihat semua rekomendasi <span class="material-symbols-outlined">arrow_forward</span></a>
+      </section>
+      {% endif %}
+    </aside>
+  </div>
+</div>

@@ -1,1 +1,28 @@
-{% extends "base.html" %}{% block title %}Hapus peluang · COLLAB HUB{% endblock %}{% block content %}<div class="content narrow-content"><section class="card form-card"><h1>Hapus peluang?</h1><p>“{{ opportunity.title }}” dan lamaran terkait akan dihapus.</p><form method="post">{% csrf_token %}<button class="button-primary danger-button" type="submit">Ya, hapus peluang</button> <a class="button-secondary" href="{% url 'opportunity-detail' opportunity.slug %}">Batal</a></form></section></div>{% endblock %}
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Konfirmasi Hapus Peluang · COLLAB HUB{% endblock %}
+
+{% block content %}
+<div class="narrow-content">
+  <div class="card" style="text-align: center; padding: 36px 24px;">
+    <div class="empty-state-icon" style="background-color: var(--danger-tint); color: var(--danger); margin: 0 auto 16px;">
+      <span class="material-symbols-outlined">delete_forever</span>
+    </div>
+
+    <h2 class="page-title" style="font-size: 20px; margin-bottom: 8px;">Hapus Peluang Ini?</h2>
+    <p style="font-size: 13.5px; color: var(--text-muted); margin-bottom: 24px;">
+      Peluang <strong>"{{ opportunity.title }}"</strong> beserta seluruh lamaran terkait akan dihapus secara permanen. Tindakan ini tidak dapat dibatalkan.
+    </p>
+
+    <form method="post" style="display:flex; justify-content:center; gap:12px;">
+      {% csrf_token %}
+      <a class="btn btn-secondary btn-sm" href="{% url 'opportunity-detail' opportunity.slug %}">Batal</a>
+      <button class="btn btn-danger btn-sm" type="submit">
+        <span class="material-symbols-outlined">delete</span>
+        <span>Ya, Hapus Peluang</span>
+      </button>
+    </form>
+  </div>
+</div>
+{% endblock %}

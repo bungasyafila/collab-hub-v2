@@ -1,1 +1,31 @@
-{% extends "base.html" %}{% block title %}{{ heading }} · COLLAB HUB{% endblock %}{% block content %}<div class="content narrow-content"><p class="eyebrow">OPPORTUNITY HUB</p><h1>{{ heading }}</h1><p class="welcome-copy">Cantumkan sumber resmi dan tenggat yang masih berlaku.</p><form class="card form-card" method="post">{% csrf_token %}{% include "components/form_fields.html" with form=form %}<button class="button-primary" type="submit">Simpan peluang</button></form></div>{% endblock %}
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ heading }} · COLLAB HUB{% endblock %}
+
+{% block content %}
+<div class="narrow-content">
+  <div class="page-header">
+    <div class="page-header-copy">
+      <span class="eyebrow">KATALOG PELUANG</span>
+      <h1 class="page-title">{{ heading }}</h1>
+      <p class="page-description">Publikasikan informasi kompetisi, beasiswa, program magang, atau hibah riset perguruan tinggi.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <form method="post">
+      {% csrf_token %}
+      {% include "components/form_fields.html" with form=form %}
+
+      <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:24px;">
+        <a class="btn btn-secondary btn-sm" href="{% url 'opportunity-list' %}">Batal</a>
+        <button class="btn btn-primary btn-sm" type="submit">
+          <span class="material-symbols-outlined">save</span>
+          <span>Simpan Peluang</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

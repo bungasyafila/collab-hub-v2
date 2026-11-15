@@ -1,10 +1,165 @@
 {% extends "base.html" %}
-{% block title %}Data Engineering · COLLAB HUB{% endblock %}
+{% load static %}
+
+{% block title %}Hub Manajemen & Validasi Dataset Riset · COLLAB HUB{% endblock %}
+
+{% block extra_styles %}
+<link rel="stylesheet" href="{% static 'css/analytics.css' %}?v=20261115-visual">
+{% endblock %}
+
 {% block content %}
-<div class="content"><p class="eyebrow">DATA ENGINEERING</p><h1>Kualitas dan aliran data</h1><p class="welcome-copy">Ringkasan pipeline dihitung dari SQLite saat pipeline dijalankan.</p>
-  <div class="dashboard-actions"><form method="post" action="{% url 'data-pipeline-run' %}">{% csrf_token %}<button class="button-primary" type="submit">Jalankan pemeriksaan</button></form><a class="button-secondary" href="{% url 'data-imports' %}">Impor CSV</a><a class="button-secondary" href="{% url 'data-export-skills' %}">Ekspor skill CSV</a></div>
-  {% if latest_run %}<section class="metric-grid">{% for item in latest_run.quality_results.all %}<article class="card metric-card"><p class="eyebrow">{{ item.get_dataset_display|default:item.dataset|upper }}</p><strong>{{ item.score }}%</strong><small>{{ item.record_count }} records · kualitas terukur</small>{% for name,value in item.metrics.items %}<span>{{ name }}: {{ value }}</span>{% endfor %}</article>{% endfor %}</section><p class="foundation-note">Pipeline {{ latest_run.get_status_display|lower }} · {{ latest_run.started_at|date:"j M Y, H:i" }} · {{ latest_run.duration_seconds|floatformat:2 }} detik · {{ latest_run.input_rows }} input rows</p>{% else %}<section class="card empty-panel"><h2>Belum ada hasil pipeline</h2><p>Jalankan pemeriksaan untuk menghitung kualitas dari data aplikasi.</p></section>{% endif %}
-  <section class="card profile-panel"><h2>Riwayat pipeline</h2>{% for run in runs %}<article class="list-row"><div><strong>{{ run.name }}</strong><p>{{ run.get_status_display }} · {{ run.started_at|date:"j M Y, H:i" }}</p><small>{{ run.input_rows }} input · {{ run.output_rows }} output · {{ run.rejected_rows }} ditolak{% if run.error_message %} · {{ run.error_message }}{% endif %}</small></div></article>{% empty %}<p class="empty-copy">Belum ada pipeline yang dijalankan.</p>{% endfor %}</section>
-  <section class="card profile-panel"><h2>Riwayat impor</h2>{% for batch in batches %}<article class="list-row"><div><strong>{{ batch.source_filename }}</strong><p>{{ batch.get_target_display }} · {{ batch.get_status_display }} · {{ batch.created_at|date:"j M Y, H:i" }}</p><small>{{ batch.input_rows }} input · {{ batch.accepted_rows }} diterima · {{ batch.rejected_rows }} ditolak</small></div></article>{% empty %}<p class="empty-copy">Belum ada CSV yang diimpor.</p>{% endfor %}</section>
+<!-- Page Header (Stitch data_engineering_pipeline_hub Reference) -->
+<div class="page-header">
+  <div class="page-header-copy">
+    <span class="eyebrow">REKAYASA DATA & ORKESTRASI PIPELINE</span>
+    <h1 class="page-title">Hub Manajemen & Validasi Dataset Riset</h1>
+    <p class="page-description">
+      Audit kualitas data dari database SQLite, validasi integritas skema keahlian, dan pantau riwayat rekam provenansi kampus.
+    </p>
+  </div>
+  <div class="page-header-actions">
+    <form method="post" action="{% url 'data-pipeline-run' %}" style="display:inline;">
+      {% csrf_token %}
+      <button class="btn btn-primary btn-sm" type="submit">
+        <span class="material-symbols-outlined">play_circle</span>
+        <span>Jalankan Pipeline</span>
+      </button>
+    </form>
+    <a class="btn btn-secondary btn-sm" href="{% url 'data-imports' %}">
+      <span class="material-symbols-outlined">upload_file</span>
+      <span>Impor CSV</span>
+    </a>
+    <a class="btn btn-secondary btn-sm" href="{% url 'data-export-skills' %}">
+      <span class="material-symbols-outlined">download</span>
+      <span>Ekspor Skill</span>
+    </a>
+  </div>
+</div>
+
+<!-- Pipeline steps and most recent execution state -->
+<div class="card" style="margin-bottom: 24px; padding: 20px 24px;">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
+    <h3 style="font-size:15px; font-weight:700; margin:0; display:flex; align-items:center; gap:8px;">
+      <span class="material-symbols-outlined" style="color:var(--cobalt);">alt_route</span>
+      <span>Alur pemrosesan data</span>
+    </h3>
+    {% if latest_run %}
+    <span class="badge {% if latest_run.status == 'succeeded' %}badge-success{% else %}badge-warning{% endif %}">
+      Status Terakhir: {{ latest_run.get_status_display }} ({{ latest_run.duration_seconds|floatformat:2 }}s)
+    </span>
+    {% endif %}
+  </div>
+
+  <div class="pipeline-stages-container" style="margin-bottom: 0;">
+    <div class="pipeline-stage-step">
+      <div class="pipeline-stage-num">Tahap 1</div>
+      <div class="pipeline-stage-name">Ambil data</div>
+      <div class="pipeline-stage-status">
+        <span class="material-symbols-outlined" style="font-size:14px; color:var(--cobalt);">database</span>
+        <span>Dari database aplikasi</span>
+      </div>
+    </div>
+
+    <div class="pipeline-stage-step">
+      <div class="pipeline-stage-num">Tahap 2</div>
+      <div class="pipeline-stage-name">Bersihkan data</div>
+      <div class="pipeline-stage-status">
+        <span class="material-symbols-outlined" style="font-size:14px; color:var(--cobalt);">cleaning_services</span>
+        <span>Nilai kosong dan duplikat</span>
+      </div>
+    </div>
+
+    <div class="pipeline-stage-step">
+      <div class="pipeline-stage-num">Tahap 3</div>
+      <div class="pipeline-stage-name">Normalisasi keahlian</div>
+      <div class="pipeline-stage-status">
+        <span class="material-symbols-outlined" style="font-size:14px; color:var(--cobalt);">category</span>
+        <span>Nama keahlian konsisten</span>
+      </div>
+    </div>
+
+    <div class="pipeline-stage-step">
+      <div class="pipeline-stage-num">Tahap 4</div>
+      <div class="pipeline-stage-name">Siapkan fitur</div>
+      <div class="pipeline-stage-status">
+        <span class="material-symbols-outlined" style="font-size:14px; color:var(--cobalt);">schema</span>
+        <span>Untuk analisis dan pencocokan</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Quality Results Cards -->
+{% if latest_run %}
+<div class="stat-grid">
+  {% for item in latest_run.quality_results.all %}
+  <div class="stat-card">
+    <span class="stat-card-label">{{ item.get_dataset_display|default:item.dataset|upper }}</span>
+    <span class="stat-card-value" style="color:var(--cobalt);">{{ item.score }}%</span>
+    <span class="stat-card-meta">{{ item.record_count }} catatan terindeks</span>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<!-- History Grids: Pipeline Runs & Import Batches -->
+<div class="admin-grid-layout" style="margin-bottom: 24px;">
+  <!-- Pipeline Run History -->
+  <div class="card">
+    <h3 style="font-size:16px; font-weight:700; margin-bottom:14px; display:flex; align-items:center; gap:8px;">
+      <span class="material-symbols-outlined" style="color:var(--cobalt);">history</span>
+      <span>Riwayat Eksekusi Pipeline</span>
+    </h3>
+
+    <div style="display:flex; flex-direction:column; gap:10px;">
+      {% for run in runs %}
+      <div style="padding:12px 14px; background-color:var(--surface-subtle); border-radius:var(--radius-md); border:1px solid var(--border-subtle); display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <div style="font-weight:700; font-size:13.5px; color:var(--text-main);">{{ run.name }}</div>
+          <div style="font-size:11.5px; color:var(--text-muted); margin-top:2px;">
+            {{ run.started_at|date:"j M Y, H:i" }} · {{ run.input_rows }} input, {{ run.output_rows }} lolos, {{ run.rejected_rows }} ditolak
+          </div>
+        </div>
+        <span class="badge {% if run.status == 'succeeded' %}badge-success{% else %}badge-warning{% endif %}">
+          {{ run.get_status_display }}
+        </span>
+      </div>
+      {% empty %}
+      <div class="empty-state" style="padding:24px;">
+        <span style="font-size:13px; color:var(--text-subtle);">Belum ada riwayat pipeline.</span>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- CSV Import Batches -->
+  <div class="card">
+    <h3 style="font-size:16px; font-weight:700; margin-bottom:14px; display:flex; align-items:center; gap:8px;">
+      <span class="material-symbols-outlined" style="color:var(--cobalt);">inventory_2</span>
+      <span>Rekam Impor Dataset CSV</span>
+    </h3>
+
+    <div style="display:flex; flex-direction:column; gap:10px;">
+      {% for batch in batches %}
+      <div style="padding:12px 14px; background-color:var(--surface-subtle); border-radius:var(--radius-md); border:1px solid var(--border-subtle);">
+        <div style="font-weight:700; font-size:13.5px; color:var(--text-main); margin-bottom:2px;">
+          {{ batch.source_filename }}
+        </div>
+        <div style="font-size:11.5px; color:var(--text-muted);">
+          Target: {{ batch.get_target_display }} · {{ batch.accepted_rows }} valid / {{ batch.rejected_rows }} ditolak
+        </div>
+        <div style="margin-top:6px;">
+          <span class="badge {% if batch.status == 'completed' %}badge-success{% else %}badge-student{% endif %}">
+            {{ batch.get_status_display }}
+          </span>
+        </div>
+      </div>
+      {% empty %}
+      <div class="empty-state" style="padding:24px;">
+        <span style="font-size:13px; color:var(--text-subtle);">Belum ada berkas CSV yang diimpor.</span>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
 </div>
 {% endblock %}

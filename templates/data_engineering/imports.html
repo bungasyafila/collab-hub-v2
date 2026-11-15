@@ -1,13 +1,131 @@
 {% extends "base.html" %}
-{% block title %}Impor CSV · COLLAB HUB{% endblock %}
+{% load static %}
+
+{% block title %}Impor & Validasi Dataset CSV · COLLAB HUB{% endblock %}
+
+{% block extra_styles %}
+<link rel="stylesheet" href="{% static 'css/analytics.css' %}?v=20261115-visual">
+{% endblock %}
+
 {% block content %}
-<div class="content"><p class="eyebrow">DATA ENGINEERING · DATA INGESTION</p><h1>Impor CSV</h1><p class="welcome-copy">CSV dipindai dan divalidasi terlebih dahulu. File sumber tidak disimpan; hanya baris yang lolos validasi ditahan sampai konfirmasi impor.</p>
-  <form class="card form-card" method="post" enctype="multipart/form-data">{% csrf_token %}{% include "components/form_fields.html" with form=form %}<button class="button-primary" type="submit">Validasi dan pratinjau</button></form>
-  {% if batch %}<section class="card profile-panel"><h2>Pratinjau · {{ batch.source_filename }}</h2><p>{{ batch.input_rows }} baris · {{ batch.accepted_rows }} valid · {{ batch.rejected_rows }} ditolak</p>
-    {% if batch.preview %}<div class="table-scroll"><table><thead><tr>{% for key,value in batch.preview.0.items %}<th>{{ key }}</th>{% endfor %}</tr></thead><tbody>{% for row in batch.preview %}<tr>{% for key,value in row.items %}<td>{{ value }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>{% endif %}
-    {% if batch.errors %}<h3>Kesalahan baris</h3><ul class="error-list">{% for error in batch.errors %}<li>{% if error.row %}Baris {{ error.row }}: {% endif %}{{ error.error }}</li>{% endfor %}</ul>{% endif %}
-    {% if batch.accepted_rows %}<form method="post" action="{% url 'data-import-confirm' batch.pk %}">{% csrf_token %}<button class="button-primary" type="submit">Konfirmasi impor {{ batch.accepted_rows }} baris</button></form>{% endif %}
-  </section>{% endif %}
-  <section class="card profile-panel"><h2>Impor terbaru</h2>{% for batch_item in batches %}<article class="list-row"><div><strong>{{ batch_item.source_filename }}</strong><p>{{ batch_item.get_target_display }} · {{ batch_item.get_status_display }}</p><small>{{ batch_item.accepted_rows }} valid · {{ batch_item.rejected_rows }} ditolak</small></div></article>{% empty %}<p class="empty-copy">Belum ada riwayat impor.</p>{% endfor %}</section>
+<div class="page-header">
+  <div class="page-header-copy">
+    <span class="eyebrow">REKAYASA DATA · DATA INGESTION</span>
+    <h1 class="page-title">Validasi & Impor Dataset Riset</h1>
+    <p class="page-description">
+      Unggah file CSV taksonomi keahlian atau peluang. Sistem akan memvalidasi skema, mendeteksi duplikasi, dan menampilkan pratinjau sebelum disimpan ke database.
+    </p>
+  </div>
+  <div class="page-header-actions">
+    <a class="btn btn-secondary btn-sm" href="{% url 'data-engineering-dashboard' %}">
+      <span class="material-symbols-outlined">arrow_back</span>
+      <span>Kembali ke Pipeline</span>
+    </a>
+  </div>
+</div>
+
+<!-- Upload & Form Card -->
+<div class="card" style="margin-bottom: 24px;">
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {% include "components/form_fields.html" with form=form %}
+
+    <div style="display:flex; justify-content:flex-end; margin-top:20px;">
+      <button class="btn btn-primary" type="submit">
+        <span class="material-symbols-outlined">analytics</span>
+        <span>Validasi & Pratinjau Dataset</span>
+      </button>
+    </div>
+  </form>
+</div>
+
+<!-- Validation Preview Card (if Batch exists) -->
+{% if batch %}
+<div class="card" style="margin-bottom: 24px;">
+  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
+    <div>
+      <h3 style="font-size:16px; font-weight:700; margin:0 0 2px;">
+        Pratinjau Dataset: {{ batch.source_filename }}
+      </h3>
+      <span style="font-size:12.5px; color:var(--text-muted);">
+        {{ batch.input_rows }} total baris · 
+        <strong style="color:var(--success);">{{ batch.accepted_rows }} valid</strong> · 
+        <strong style="color:var(--danger);">{{ batch.rejected_rows }} ditolak</strong>
+      </span>
+    </div>
+
+    {% if batch.accepted_rows %}
+    <form method="post" action="{% url 'data-import-confirm' batch.pk %}">
+      {% csrf_token %}
+      <button class="btn btn-primary btn-sm" type="submit">
+        <span class="material-symbols-outlined">check_circle</span>
+        <span>Konfirmasi Impor {{ batch.accepted_rows }} Baris</span>
+      </button>
+    </form>
+    {% endif %}
+  </div>
+
+  {% if batch.preview %}
+  <div class="table-container" style="box-shadow:none; margin-bottom:16px;">
+    <table class="academic-table">
+      <thead>
+        <tr>
+          {% for key, val in batch.preview.0.items %}
+          <th>{{ key }}</th>
+          {% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in batch.preview %}
+        <tr>
+          {% for key, val in row.items %}
+          <td>{{ val }}</td>
+          {% endfor %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+
+  {% if batch.errors %}
+  <div class="alert-message danger" style="flex-direction:column; align-items:flex-start; gap:4px;">
+    <strong>Kesalahan Baris Terdeteksi:</strong>
+    <ul style="margin:4px 0 0 16px; padding:0; font-size:12px;">
+      {% for err in batch.errors %}
+      <li>{% if err.row %}Baris {{ err.row }}: {% endif %}{{ err.error }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+</div>
+{% endif %}
+
+<!-- Recent Imports History -->
+<div class="card">
+  <h3 style="font-size:15px; font-weight:700; margin-bottom:14px; display:flex; align-items:center; gap:8px;">
+    <span class="material-symbols-outlined" style="color:var(--cobalt);">history</span>
+    <span>Berkas Impor Terbaru</span>
+  </h3>
+
+  <div style="display:flex; flex-direction:column; gap:8px;">
+    {% for b in batches %}
+    <div style="padding:10px 14px; background-color:var(--surface-subtle); border-radius:var(--radius-md); border:1px solid var(--border-subtle); display:flex; justify-content:space-between; align-items:center;">
+      <div>
+        <div style="font-weight:700; font-size:13px; color:var(--text-main);">{{ b.source_filename }}</div>
+        <div style="font-size:11.5px; color:var(--text-muted);">
+          {{ b.get_target_display }} · {{ b.accepted_rows }} valid / {{ b.rejected_rows }} ditolak
+        </div>
+      </div>
+      <span class="badge {% if b.status == 'completed' %}badge-success{% else %}badge-student{% endif %}">
+        {{ b.get_status_display }}
+      </span>
+    </div>
+    {% empty %}
+    <div class="empty-state" style="padding:20px;">
+      <span style="font-size:12.5px; color:var(--text-subtle);">Belum ada riwayat impor dataset.</span>
+    </div>
+    {% endfor %}
+  </div>
 </div>
 {% endblock %}

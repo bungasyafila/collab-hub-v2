@@ -1,5 +1,31 @@
 {% extends "base.html" %}
-{% block title %}Buat grup pesan · COLLAB HUB{% endblock %}
+{% load static %}
+
+{% block title %}Buat Kanal Grup Riset · COLLAB HUB{% endblock %}
+
 {% block content %}
-<div class="content narrow-content"><p class="eyebrow">MESSAGES</p><h1>Buat percakapan grup</h1><form class="card form-card" method="post">{% csrf_token %}{% include "components/form_fields.html" with form=form %}<button class="button-primary" type="submit">Buat grup</button></form></div>
+<div class="narrow-content">
+  <div class="page-header">
+    <div class="page-header-copy">
+      <span class="eyebrow">SALURAN KOLABORASI</span>
+      <h1 class="page-title">Buat Percakapan Grup Riset</h1>
+      <p class="page-description">Bentuk ruang diskusi khusus untuk tim proyek, asisten lab, atau bimbingan skripsi bersama.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <form method="post">
+      {% csrf_token %}
+      {% include "components/form_fields.html" with form=form %}
+
+      <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:24px;">
+        <a class="btn btn-secondary btn-sm" href="{% url 'inbox' %}">Batal</a>
+        <button class="btn btn-primary btn-sm" type="submit">
+          <span class="material-symbols-outlined">group_add</span>
+          <span>Buat Kanal</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
 {% endblock %}

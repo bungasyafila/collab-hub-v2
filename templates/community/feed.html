@@ -1,1 +1,158 @@
-{% extends "base.html" %}{% block title %}Komunitas · COLLAB HUB{% endblock %}{% block content %}<div class="content"><div class="welcome"><div><p class="eyebrow">CONNECT · COMMUNITY</p><h1>Komunitas COLLAB HUB</h1><p class="welcome-copy">Bagikan pertanyaan, karya, dan kabar kolaborasimu.</p></div></div>{% if user.is_authenticated %}<form class="card form-card community-composer" method="post" enctype="multipart/form-data" action="{% url 'post-create' %}">{% csrf_token %}{% include "components/form_fields.html" with form=post_form %}<button class="button-primary" type="submit">Bagikan</button></form>{% else %}<section class="card empty-panel"><p><a class="text-link" href="{% url 'login' %}">Masuk</a> untuk membuat postingan dan berinteraksi.</p></section>{% endif %}<section class="post-list">{% for post in page %}<article class="card post-card"><div class="post-author"><span class="avatar">{{ post.author.first_name|default:post.author.username|slice:":1"|upper }}</span><div><strong><a href="{% url 'public-profile' post.author_id %}">{{ post.author.get_full_name|default:post.author.username }}</a></strong><small>{{ post.get_post_type_display }} · {{ post.created_at|date:"j M Y, H:i" }}</small></div>{% if user == post.author or user.is_superuser %}<a class="text-link" href="{% url 'post-edit' post.pk %}">Edit</a><form method="post" action="{% url 'post-delete' post.pk %}">{% csrf_token %}<button class="text-button danger" type="submit">Hapus</button></form>{% endif %}</div><p class="post-content">{{ post.content|linebreaksbr }}</p>{% if post.image %}<img class="post-image" src="{{ post.image.url }}" alt="Gambar pada postingan" loading="lazy">{% endif %}<div class="post-actions"><form method="post" action="{% url 'post-react' post.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{% url 'community-feed' %}"><button class="text-button" type="submit">{% if post.pk in reacted_ids %}♥{% else %}♡{% endif %} {{ post.reaction_count }} suka</button></form><a class="text-link" href="{% url 'post-detail' post.pk %}">Lihat {{ post.comment_count }} komentar</a></div><form class="comment-inline" method="post" action="{% url 'comment-create' post.pk %}">{% csrf_token %}{{ comment_form.content }}{% if user.is_authenticated %}<button class="text-button" type="submit">Kirim</button>{% else %}<a class="text-button" href="{% url 'login' %}">Masuk</a>{% endif %}</form></article>{% empty %}<div class="card empty-panel"><h2>Belum ada postingan</h2><p>Jadilah yang pertama memulai percakapan.</p></div>{% endfor %}</section></div>{% endblock %}
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Kolokium Akademik & Feed Komunitas · COLLAB HUB{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="page-header-copy">
+    <span class="eyebrow">DISKUSI AKADEMIK · KOLOKIUM</span>
+    <h1 class="page-title">Kolokium & Komunitas Kampus</h1>
+    <p class="page-description">
+      Ruang bertukar wawasan metodologi, berbagi benchmark riset, mengumumkan slot alat laboratorium, dan mencari tim proyek.
+    </p>
+  </div>
+</div>
+
+<div class="admin-grid-layout" style="margin-bottom: 24px;">
+  <!-- Left Main Column: Post Composer & Feed Stream -->
+  <div>
+    <!-- Post Composer Card -->
+    {% if user.is_authenticated %}
+    <div class="card" style="margin-bottom: 24px;">
+      <h3 style="font-size:15px; font-weight:700; margin-bottom:12px; display:flex; align-items:center; gap:8px;">
+        <span class="material-symbols-outlined" style="color:var(--cobalt);">edit_note</span>
+        <span>Mulai Diskusi Baru di Kolokium</span>
+      </h3>
+      <form method="post" enctype="multipart/form-data" action="{% url 'post-create' %}">
+        {% csrf_token %}
+        {% include "components/form_fields.html" with form=post_form %}
+        <div style="display:flex; justify-content:flex-end; margin-top:12px;">
+          <button class="btn btn-primary btn-sm" type="submit">
+            <span class="material-symbols-outlined">send</span>
+            <span>Bagikan ke Komunitas</span>
+          </button>
+        </div>
+      </form>
+    </div>
+    {% else %}
+    <div class="card" style="text-align:center; padding:24px; margin-bottom:24px;">
+      <p style="font-size:13.5px; color:var(--text-muted); margin-bottom:10px;">
+        Silakan masuk ke akun Anda untuk ikut berdiskusi dan berbagi postingan.
+      </p>
+      <a class="btn btn-primary btn-sm" href="{% url 'login' %}">Masuk Sekarang</a>
+    </div>
+    {% endif %}
+
+    <!-- Feed Posts Stream (Stitch community_feed Reference) -->
+    <div style="display:flex; flex-direction:column; gap:16px;">
+      {% for post in page %}
+      <div class="feed-card">
+        <div class="feed-author-row">
+          <div class="feed-author-info">
+            <div class="feed-author-avatar">
+              {{ post.author.first_name|default:post.author.username|slice:":1"|upper }}
+            </div>
+            <div>
+              <div style="font-weight:700; font-size:14px; color:var(--text-main);">
+                <a href="{% url 'public-profile' post.author_id %}">{{ post.author.get_full_name|default:post.author.username }}</a>
+              </div>
+              <div style="font-size:11.5px; color:var(--text-subtle);">
+                {{ post.author.field_of_study|default:"Akademisi" }} · {{ post.created_at|date:"j M Y, H:i" }}
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span class="feed-post-type-pill">{{ post.get_post_type_display }}</span>
+            {% if user == post.author or user.is_superuser %}
+            <a class="btn btn-ghost btn-sm" href="{% url 'post-edit' post.pk %}" title="Edit" style="padding:4px;">
+              <span class="material-symbols-outlined" style="font-size:16px;">edit</span>
+            </a>
+            <form method="post" action="{% url 'post-delete' post.pk %}" style="display:inline;">
+              {% csrf_token %}
+              <button class="btn btn-ghost btn-sm" type="submit" title="Hapus" style="color:var(--danger); padding:4px;" onclick="return confirm('Hapus postingan ini?');">
+                <span class="material-symbols-outlined" style="font-size:16px;">delete</span>
+              </button>
+            </form>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="feed-content">{{ post.content|linebreaksbr }}</div>
+
+        {% if post.image %}
+        <div style="margin:14px 0; border-radius:var(--radius-md); overflow:hidden; border:1px solid var(--border);">
+          <img src="{{ post.image.url }}" alt="Lampiran postingan" style="width:100%; max-height:420px; object-fit:cover;">
+        </div>
+        {% endif %}
+
+        <!-- Engagement Bar -->
+        <div class="feed-actions-bar">
+          <form method="post" action="{% url 'post-react' post.pk %}">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{% url 'community-feed' %}">
+            <button class="feed-action-btn" type="submit">
+              <span class="material-symbols-outlined" style="font-size:18px; color:{% if post.pk in reacted_ids %}var(--danger){% else %}var(--text-subtle){% endif %};">
+                {% if post.pk in reacted_ids %}favorite{% else %}favorite_border{% endif %}
+              </span>
+              <span>{{ post.reaction_count }} Suka</span>
+            </button>
+          </form>
+
+          <a class="feed-action-btn" href="{% url 'post-detail' post.pk %}">
+            <span class="material-symbols-outlined" style="font-size:18px; color:var(--text-subtle);">chat_bubble_outline</span>
+            <span>{{ post.comment_count }} Komentar</span>
+          </a>
+        </div>
+
+        <!-- Inline Comment Input -->
+        <form method="post" action="{% url 'comment-create' post.pk %}" style="display:flex; gap:8px; margin-top:14px;">
+          {% csrf_token %}
+          <input type="text" name="content" placeholder="Tulis komentar atau tanggapan..." required style="height:36px; font-size:12.5px;">
+          {% if user.is_authenticated %}
+          <button class="btn btn-secondary btn-sm" type="submit" style="height:36px;">Kirim</button>
+          {% else %}
+          <a class="btn btn-secondary btn-sm" href="{% url 'login' %}" style="height:36px;">Masuk</a>
+          {% endif %}
+        </form>
+      </div>
+      {% empty %}
+      <div class="empty-state">
+        <div class="empty-state-icon">
+          <span class="material-symbols-outlined">forum</span>
+        </div>
+        <h4 class="empty-state-title">Belum Ada Postingan di Kolokium</h4>
+        <p class="empty-state-desc">Jadilah yang pertama membagikan topik penelitian atau kebutuhan kolaborasi kampus.</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Community guidance and quick action -->
+  <div class="admin-side-rail">
+    <div class="admin-side-card community-guide-card">
+      <h3 class="admin-side-title">
+        <span class="material-symbols-outlined" style="color:var(--cobalt);">edit_square</span>
+        <span>Mulai diskusi</span>
+      </h3>
+      <p class="community-guide-copy">Bagikan pertanyaan riset, wawasan, atau kebutuhan kolaborasi agar dapat ditanggapi komunitas.</p>
+      <a class="btn btn-primary btn-sm" href="{% url 'post-create' %}">
+        <span class="material-symbols-outlined">add</span>
+        <span>Buat postingan</span>
+      </a>
+    </div>
+
+    <!-- Community Standards -->
+    <div class="admin-side-card">
+      <h3 class="admin-side-title">
+        <span class="material-symbols-outlined" style="color:var(--cobalt);">policy</span>
+        <span>Integritas Akademik</span>
+      </h3>
+      <p style="font-size:12.5px; color:var(--text-muted); line-height:1.5; margin:0;">
+        Kolokium ini didedikasikan untuk kolaborasi positif sivitas akademika. Jaga etika penelitian, hindari plagiarisme, dan hargai keragaman disiplin ilmu.
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}

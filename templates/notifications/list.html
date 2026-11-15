@@ -1,1 +1,123 @@
-{% extends "base.html" %}{% block title %}Notifikasi · COLLAB HUB{% endblock %}{% block content %}<div class="content"><div class="welcome"><div><p class="eyebrow">AKTIVITAS</p><h1>Notifikasi</h1><p class="welcome-copy">{{ unread_count }} notifikasi belum dibaca.</p></div><form method="post" action="{% url 'notifications-read-all' %}">{% csrf_token %}<button class="button-secondary" type="submit">Tandai semua dibaca</button></form></div><section class="card profile-panel">{% for item in notifications %}<article class="list-row notification-row{% if not item.is_read %} unread{% endif %}"><div><p>{{ item.message }}</p><small>{{ item.created_at|date:"j M Y, H:i" }}</small></div><div class="notification-actions"><a class="text-link" href="{{ item.url|default:'#' }}">Buka</a>{% if not item.is_read %}<form method="post" action="{% url 'notification-read' item.pk %}">{% csrf_token %}<button class="text-button" type="submit">Tandai dibaca</button></form>{% endif %}</div></article>{% empty %}<p class="empty-copy">Kamu belum memiliki notifikasi.</p>{% endfor %}</section></div>{% endblock %}
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Pusat Notifikasi & Aktivitas Kampus · COLLAB HUB{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="page-header-copy">
+    <span class="eyebrow">AKTIVITAS AKADEMIK</span>
+    <h1 class="page-title">Pusat Notifikasi & Aktivitas</h1>
+    <p class="page-description">
+      Pantau pembaruan proposal hibah, permohonan bergabung tim riset, tanggapan kolokium, dan pesan masuk.
+    </p>
+  </div>
+  <div class="page-header-actions">
+    {% if unread_count %}
+    <form method="post" action="{% url 'notifications-read-all' %}">
+      {% csrf_token %}
+      <button class="btn btn-secondary btn-sm" type="submit">
+        <span class="material-symbols-outlined">done_all</span>
+        <span>Tandai Semua Dibaca</span>
+      </button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+
+<div class="admin-grid-layout" style="margin-bottom: 24px;">
+  <!-- Notifications Stream -->
+  <div class="card" style="padding: 16px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 14px; border-bottom:1px solid var(--border-subtle); margin-bottom:8px;">
+      <span style="font-size:12.5px; font-weight:700; text-transform:uppercase; color:var(--text-muted);">
+        Aktivitas Terkini
+      </span>
+      {% if unread_count %}
+      <span class="badge badge-student">{{ unread_count }} belum dibaca</span>
+      {% else %}
+      <span class="badge badge-success">Semua terbaca</span>
+      {% endif %}
+    </div>
+
+    <div style="display:flex; flex-direction:column; gap:6px;">
+      {% for item in notifications %}
+      <div style="padding:14px 16px; border-radius:var(--radius-md); background-color:{% if not item.is_read %}var(--surface-subtle){% else %}transparent{% endif %}; border:1px solid {% if not item.is_read %}var(--border){% else %}var(--border-subtle){% endif %}; display:flex; justify-content:space-between; align-items:flex-start; gap:16px;">
+        <div style="display:flex; align-items:flex-start; gap:12px;">
+          <div class="stat-card-label" style="margin-top:2px;">
+            <span class="material-symbols-outlined" style="font-size:22px; color:{% if not item.is_read %}var(--cobalt){% else %}var(--text-subtle){% endif %};">
+              {% if item.kind == 'message' %}chat
+              {% elif item.kind == 'project_request' or item.kind == 'project_accepted' %}group_add
+              {% elif item.kind == 'application' or item.kind == 'application_updated' %}assignment
+              {% elif item.kind == 'post_comment' or item.kind == 'post_reaction' %}forum
+              {% else %}notifications{% endif %}
+            </span>
+          </div>
+          <div>
+            <div style="font-size:13.5px; font-weight:{% if not item.is_read %}700{% else %}500{% endif %}; color:var(--text-main); line-height:1.45;">
+              {{ item.message }}
+            </div>
+            <div style="font-size:11.5px; color:var(--text-subtle); margin-top:4px;">
+              {{ item.created_at|date:"j M Y, H:i" }}
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">
+          {% if item.url %}
+          <a class="btn btn-secondary btn-sm" href="{{ item.url }}" style="height:30px; font-size:12px;">
+            <span>Lihat</span>
+            <span class="material-symbols-outlined" style="font-size:14px;">arrow_forward</span>
+          </a>
+          {% endif %}
+
+          {% if not item.is_read %}
+          <form method="post" action="{% url 'notification-read' item.pk %}" style="display:inline;">
+            {% csrf_token %}
+            <button class="btn btn-ghost btn-sm" type="submit" title="Tandai dibaca" style="height:30px; padding:0 8px;">
+              <span class="material-symbols-outlined" style="font-size:16px;">check</span>
+            </button>
+          </form>
+          {% endif %}
+        </div>
+      </div>
+      {% empty %}
+      <div class="empty-state" style="border:none; padding:36px;">
+        <div class="empty-state-icon">
+          <span class="material-symbols-outlined">notifications_paused</span>
+        </div>
+        <h4 class="empty-state-title">Tidak Ada Notifikasi Baru</h4>
+        <p class="empty-state-desc">Pemberitahuan terkait proposal hibah, undangan kolaborasi, dan pesan akan muncul di sini.</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Right Side Column (Stitch notifications_center Reference) -->
+  <div class="admin-side-rail">
+    <!-- Quiet Hours & Digest Preference Card -->
+    <div class="admin-side-card">
+      <h3 class="admin-side-title">
+        <span class="material-symbols-outlined" style="color:var(--cobalt);">schedule</span>
+        <span>Jam Tenang & Digest</span>
+      </h3>
+      <p style="font-size:12.5px; color:var(--text-muted); line-height:1.5; margin-bottom:12px;">
+        Notifikasi aktivitas riset dioptimalkan agar tidak mengganggu fokus penulisan karya ilmiah Anda.
+      </p>
+      <div style="font-size:12px; color:var(--text-main); font-weight:600;">
+        Ringkasan Mingguan: Aktif (Setiap Senin)
+      </div>
+    </div>
+
+    <!-- Security & Device Trust -->
+    <div class="admin-side-card">
+      <h3 class="admin-side-title">
+        <span class="material-symbols-outlined" style="color:var(--cobalt);">shield</span>
+        <span>Keamanan Autentikasi</span>
+      </h3>
+      <p style="font-size:12px; color:var(--text-muted); line-height:1.5; margin:0;">
+        Pemberitahuan penting mengenai status akun dan keamanan login perguruan tinggi akan diprioritaskan di atas notifikasi reguler.
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}

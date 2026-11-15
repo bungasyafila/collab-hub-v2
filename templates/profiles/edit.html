@@ -1,1 +1,31 @@
-{% extends "base.html" %}{% block title %}Edit profil · COLLAB HUB{% endblock %}{% block content %}<div class="content narrow-content"><p class="eyebrow">PROFIL SAYA</p><h1>Perbarui profil</h1><form class="card form-card" method="post" enctype="multipart/form-data">{% csrf_token %}{% include "components/form_fields.html" with form=form %}<button class="button-primary" type="submit">Simpan perubahan</button></form></div>{% endblock %}
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Edit Profil Akademik · COLLAB HUB{% endblock %}
+
+{% block content %}
+<div class="narrow-content">
+  <div class="page-header">
+    <div class="page-header-copy">
+      <span class="eyebrow">PENGATURAN PROFIL</span>
+      <h1 class="page-title">Perbarui Profil Akademik</h1>
+      <p class="page-description">Lengkapi bio riset, bidang minat, lokasi kampus, dan pengaturan visibilitas kolaborasi.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      {% include "components/form_fields.html" with form=form %}
+
+      <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:24px;">
+        <a class="btn btn-secondary btn-sm" href="{% url 'profile' %}">Batal</a>
+        <button class="btn btn-primary btn-sm" type="submit">
+          <span class="material-symbols-outlined">save</span>
+          <span>Simpan Profil</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

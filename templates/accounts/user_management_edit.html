@@ -1,9 +1,35 @@
 {% extends "base.html" %}
 {% load static %}
-{% block title %}Ubah akun {{ account.username }} · COLLAB HUB{% endblock %}
-{% block extra_styles %}<link rel="stylesheet" href="{% static 'css/admin-dashboard.css' %}">{% endblock %}
+
+{% block title %}Ubah Akun {{ account.username }} · COLLAB HUB{% endblock %}
+
+{% block extra_styles %}
+<link rel="stylesheet" href="{% static 'css/admin-dashboard.css' %}?v=20261115-visual">
+{% endblock %}
+
 {% block content %}
-<div class="content narrow-content"><p class="eyebrow">ADMINISTRATION · ACCOUNT SETTINGS</p><h1>Ubah akun {{ account.username }}</h1><p class="welcome-copy">Perbarui informasi akun atau nonaktifkan akses masuk. Hak superuser/staff tidak diubah dari form ini.</p>
-  <form class="card form-card" method="post">{% csrf_token %}{% if form.non_field_errors %}<div class="error-box">{{ form.non_field_errors }}</div>{% endif %}{% for field in form %}<div class="form-field{% if field.field.widget.input_type == 'checkbox' %} admin-checkbox-field{% endif %}">{% if field.field.widget.input_type == "checkbox" %}{{ field }}<label for="{{ field.id_for_label }}">{{ field.label }}</label>{% else %}<label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% endif %}{% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</div>{% endfor %}<div class="detail-actions"><button class="button-primary" type="submit">Simpan perubahan</button><a class="button-secondary" href="{% url 'user-management-detail' account.pk %}">Batal</a></div></form>
+<div class="narrow-content">
+  <div class="page-header">
+    <div class="page-header-copy">
+      <span class="eyebrow">TATA KELOLA CIVITAS</span>
+      <h1 class="page-title">Ubah Kredensial {{ account.username }}</h1>
+      <p class="page-description">Perbarui informasi peran institusi dan status aktif akun pengguna.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <form method="post">
+      {% csrf_token %}
+      {% include "components/form_fields.html" with form=form %}
+
+      <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:24px;">
+        <a class="btn btn-secondary btn-sm" href="{% url 'user-management-detail' account.pk %}">Batal</a>
+        <button class="btn btn-primary btn-sm" type="submit">
+          <span class="material-symbols-outlined">save</span>
+          <span>Simpan Perubahan</span>
+        </button>
+      </div>
+    </form>
+  </div>
 </div>
 {% endblock %}

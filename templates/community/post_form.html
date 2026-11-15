@@ -1,1 +1,31 @@
-{% extends "base.html" %}{% block title %}{{ heading }} · COLLAB HUB{% endblock %}{% block content %}<div class="content narrow-content"><h1>{{ heading }}</h1><form class="card form-card" method="post" enctype="multipart/form-data">{% csrf_token %}{% include "components/form_fields.html" with form=form %}<button class="button-primary" type="submit">Simpan</button></form></div>{% endblock %}
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ heading }} · Kolokium Komunitas · COLLAB HUB{% endblock %}
+
+{% block content %}
+<div class="narrow-content">
+  <div class="page-header">
+    <div class="page-header-copy">
+      <span class="eyebrow">KOLOKIUM AKADEMIK</span>
+      <h1 class="page-title">{{ heading }}</h1>
+      <p class="page-description">Bagikan pertanyaan penelitian, pengumuman slot peralatan lab, atau perkembangan proyek Anda.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      {% include "components/form_fields.html" with form=form %}
+
+      <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:24px;">
+        <a class="btn btn-secondary btn-sm" href="{% url 'community-feed' %}">Batal</a>
+        <button class="btn btn-primary btn-sm" type="submit">
+          <span class="material-symbols-outlined">send</span>
+          <span>Publikasikan</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

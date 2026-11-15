@@ -1,1 +1,55 @@
-{% extends "base.html" %}{% block title %}Peluang tersimpan · COLLAB HUB{% endblock %}{% block content %}<div class="content"><p class="eyebrow">KOLEKSI SAYA</p><h1>Peluang tersimpan</h1><div class="opportunity-grid">{% for item in saved %}<article class="card opportunity-card"><span class="category-pill">{{ item.opportunity.get_category_display }}</span><h2><a href="{% url 'opportunity-detail' item.opportunity.slug %}">{{ item.opportunity.title }}</a></h2><p>{{ item.opportunity.organization }}</p><div class="opportunity-footer"><span>Tenggat {{ item.opportunity.deadline|date:"j M Y" }}</span><a class="text-link" href="{% url 'opportunity-detail' item.opportunity.slug %}">Lihat →</a></div></article>{% empty %}<div class="card empty-panel"><h2>Belum ada peluang tersimpan</h2><p>Simpan peluang yang ingin kamu tinjau nanti.</p><a class="text-link" href="{% url 'opportunity-list' %}">Jelajahi peluang →</a></div>{% endfor %}</div></div>{% endblock %}
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Peluang Tersimpan · COLLAB HUB{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="page-header-copy">
+    <span class="eyebrow">KOLEKSI PRIBADI</span>
+    <h1 class="page-title">Peluang Tersimpan</h1>
+    <p class="page-description">Daftar kompetisi, beasiswa, dan hibah yang Anda tandai untuk ditinjau lebih lanjut.</p>
+  </div>
+  <div class="page-header-actions">
+    <a class="btn btn-secondary btn-sm" href="{% url 'opportunity-list' %}">
+      <span class="material-symbols-outlined">search</span>
+      <span>Jelajahi Peluang</span>
+    </a>
+  </div>
+</div>
+
+<div class="cards-grid">
+  {% for item in saved %}
+  <div class="opportunity-card">
+    <div>
+      <div class="opportunity-card-top">
+        <span class="badge badge-lecturer">{{ item.opportunity.get_category_display }}</span>
+        <span class="stat-card-meta">Tenggat {{ item.opportunity.deadline|date:"j M Y" }}</span>
+      </div>
+      <h3 class="opportunity-title">
+        <a href="{% url 'opportunity-detail' item.opportunity.slug %}">{{ item.opportunity.title }}</a>
+      </h3>
+      <span class="opportunity-agency">{{ item.opportunity.organization }}</span>
+      <p class="opportunity-desc">{{ item.opportunity.summary|truncatechars:120 }}</p>
+    </div>
+
+    <div class="opportunity-meta-row">
+      <span>Tersimpan</span>
+      <a class="btn btn-secondary btn-sm" href="{% url 'opportunity-detail' item.opportunity.slug %}">
+        <span>Buka Detail</span>
+        <span class="material-symbols-outlined" style="font-size:16px;">chevron_right</span>
+      </a>
+    </div>
+  </div>
+  {% empty %}
+  <div class="empty-state" style="grid-column: 1 / -1;">
+    <div class="empty-state-icon">
+      <span class="material-symbols-outlined">bookmark_border</span>
+    </div>
+    <h4 class="empty-state-title">Belum Ada Peluang yang Disimpan</h4>
+    <p class="empty-state-desc">Tandai peluang hibah atau kompetisi menarik dari katalog untuk melihatnya di sini.</p>
+    <a class="btn btn-primary btn-sm" href="{% url 'opportunity-list' %}">Jelajahi Katalog</a>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

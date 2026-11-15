@@ -1,1 +1,37 @@
-{% extends "base.html" %}{% block title %}Masuk · COLLAB HUB{% endblock %}{% block content %}<div class="content narrow-content"><p class="eyebrow">SELAMAT DATANG KEMBALI</p><h1>Masuk ke COLLAB HUB</h1><p class="welcome-copy">Lanjutkan menemukan rekan dan kesempatan kolaborasi.</p><form class="card form-card" method="post">{% csrf_token %}{% include "components/form_fields.html" with form=form %}<input type="hidden" name="next" value="{{ next }}"><button class="button-primary" type="submit">Masuk</button><p class="form-footnote">Belum memiliki akun? <a href="{% url 'register' %}">Daftar sekarang</a></p></form></div>{% endblock %}
+{% extends "base.html" %}
+
+{% block title %}Masuk · COLLAB HUB{% endblock %}
+
+{% block content %}
+<section class="auth-shell" aria-labelledby="login-title">
+  <div class="auth-intro">
+    <span class="auth-brand-mark material-symbols-outlined" aria-hidden="true">hub</span>
+    <span class="eyebrow">RUANG KOLABORASI AKADEMIK</span>
+    <h1 id="login-title">Selamat datang kembali</h1>
+    <p>Masuk untuk melanjutkan proyek, menemukan peluang, dan terhubung dengan komunitas akademik.</p>
+  </div>
+
+  <div class="card auth-card">
+    <div class="auth-card-heading">
+      <h2>Masuk ke akun</h2>
+      <p>Gunakan nama pengguna dan kata sandi yang terdaftar.</p>
+    </div>
+    <form method="post" action="{% url 'login' %}">
+      {% csrf_token %}
+      {% include "components/form_fields.html" with form=form %}
+      <input type="hidden" name="next" value="{{ next }}">
+      <div class="auth-form-links">
+        <a href="{% url 'password-reset' %}">Lupa kata sandi?</a>
+      </div>
+      <button class="btn btn-primary auth-submit" type="submit">
+        <span>Masuk</span>
+        <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+      </button>
+    </form>
+    <div class="auth-card-footer">
+      <span>Belum punya akun?</span>
+      <a href="{% url 'register' %}">Daftar di sini</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

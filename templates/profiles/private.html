@@ -1,1 +1,22 @@
-{% extends "base.html" %}{% block title %}Profil privat · COLLAB HUB{% endblock %}{% block content %}<div class="content"><section class="card empty-panel"><h1>Profil ini bersifat pribadi</h1><p>Pemilik profil membatasi visibilitas informasinya.</p></section></div>{% endblock %}
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Profil Privat · COLLAB HUB{% endblock %}
+
+{% block content %}
+<div class="narrow-content">
+  <div class="empty-state" style="padding: 56px 24px;">
+    <div class="empty-state-icon">
+      <span class="material-symbols-outlined">lock</span>
+    </div>
+    <h2 class="empty-state-title">Profil Ini Bersifat Privat</h2>
+    <p class="empty-state-desc">
+      Pemilik akun mengatur visibilitas profil ini hanya untuk kalangan terbatas atau anggota proyek terkait.
+    </p>
+    <a class="btn btn-secondary btn-sm" href="{% url 'people-search' %}">
+      <span class="material-symbols-outlined">arrow_back</span>
+      <span>Cari Rekan Lain</span>
+    </a>
+  </div>
+</div>
+{% endblock %}

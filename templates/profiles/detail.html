@@ -1,21 +1,204 @@
 {% extends "base.html" %}
-{% block title %}Profil · COLLAB HUB{% endblock %}
+{% load static %}
+
+{% block title %}Profil Akademik {{ profile.user.get_full_name|default:profile.user.username }} · COLLAB HUB{% endblock %}
+
 {% block content %}
-<div class="content">
-  <section class="card profile-banner">
-    {% if profile.avatar %}<img class="avatar profile-avatar" src="{{ profile.avatar.url }}" alt="Foto {{ profile.user.get_full_name|default:profile.user.username }}">{% else %}<div class="avatar profile-avatar">{{ profile.user.first_name|default:profile.user.username|slice:":1"|upper }}</div>{% endif %}
-    <div class="profile-identity"><p class="eyebrow">{{ profile.user.get_role_display|upper }} · {{ profile.get_visibility_display|upper }}</p><h1>{{ profile.user.get_full_name|default:profile.user.username }}</h1><p>{{ profile.user.field_of_study }}{% if profile.user.institution %} · {{ profile.user.institution }}{% endif %}</p></div>
-    {% if user == profile.user %}<a class="button-primary" href="{% url 'profile-edit' %}">Edit profil</a>{% elif user.is_authenticated %}<form method="post" action="{% url 'message-start' %}">{% csrf_token %}<input type="hidden" name="user_id" value="{{ profile.user_id }}"><button class="button-primary" type="submit">Kirim pesan</button></form>{% endif %}
-  </section>
-  <div class="profile-grid">
-    <section class="card profile-panel"><div class="section-heading"><h2>Tentang saya</h2></div><p>{{ profile.bio|default:"Profil ini belum memiliki bio." }}</p><p><strong>Minat:</strong> {{ profile.interests|default:"Belum ditambahkan" }}</p><p><strong>Lokasi:</strong> {{ profile.location|default:"Belum ditambahkan" }}</p><p><strong>Ketersediaan:</strong> {% if profile.is_available %}Terbuka untuk kolaborasi{% else %}Belum tersedia{% endif %}</p></section>
-    <section class="card profile-panel"><div class="section-heading"><h2>Keterampilan</h2></div>{% if skills %}<div class="skill-list">{% for item in skills %}<span>{{ item.skill.name }} · {{ item.get_proficiency_display }}</span>{% endfor %}</div>{% else %}<p class="empty-copy">Belum ada keterampilan pada profil.</p>{% endif %}</section>
+<!-- Academic Profile Dossier Banner (Stitch academic_user_profile Reference) -->
+<div class="card" style="margin-bottom: 24px; position: relative; overflow: hidden; padding: 28px 32px;">
+  <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:20px;">
+    <div style="display:flex; align-items:center; gap:20px; flex-wrap:wrap;">
+      {% if profile.avatar %}
+        <img class="avatar" src="{{ profile.avatar.url }}" alt="Foto {{ profile.user.get_full_name|default:profile.user.username }}" style="width:72px; height:72px; object-fit:cover;">
+      {% else %}
+        <div class="avatar" style="width:72px; height:72px; font-size:26px;">
+          {{ profile.user.first_name|default:profile.user.username|slice:":1"|upper }}
+        </div>
+      {% endif %}
+
+      <div>
+        <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px;">
+          <span class="badge {% if profile.user.role == 'lecturer' %}badge-lecturer{% elif profile.user.role == 'student' %}badge-student{% else %}badge-admin{% endif %}">
+            {{ profile.user.get_role_display }}
+          </span>
+          <span class="badge {% if profile.is_available %}badge-success{% else %}badge-warning{% endif %}">
+            {% if profile.is_available %}Terbuka untuk Kolaborasi{% else %}Sibuk / Proyek Penuh{% endif %}
+          </span>
+          <span class="badge badge-admin">
+            Visibilitas: {{ profile.get_visibility_display }}
+          </span>
+        </div>
+
+        <h1 style="font-size:26px; font-weight:800; margin:0 0 4px; color:var(--text-main);">
+          {{ profile.user.get_full_name|default:profile.user.username }}
+        </h1>
+        <p style="font-size:13.5px; color:var(--text-muted); margin:0;">
+          {{ profile.user.field_of_study|default:"Program Studi Umum" }}{% if profile.user.institution %} · {{ profile.user.institution }}{% endif %}
+          {% if profile.location %} · <span class="material-symbols-outlined" style="font-size:14px; vertical-align:middle;">location_on</span> {{ profile.location }}{% endif %}
+        </p>
+      </div>
+    </div>
+
+    <div style="display:flex; align-items:center; gap:10px;">
+      {% if user == profile.user %}
+        <a class="btn btn-primary btn-sm" href="{% url 'profile-edit' %}">
+          <span class="material-symbols-outlined">edit</span>
+          <span>Edit Profil</span>
+        </a>
+      {% elif user.is_authenticated %}
+        <form method="post" action="{% url 'message-start' %}">
+          {% csrf_token %}
+          <input type="hidden" name="user_id" value="{{ profile.user_id }}">
+          <button class="btn btn-primary btn-sm" type="submit">
+            <span class="material-symbols-outlined">chat</span>
+            <span>Ajak Kolaborasi</span>
+          </button>
+        </form>
+      {% endif %}
+    </div>
   </div>
-  <section class="card profile-panel"><div class="section-heading"><h2>Portofolio</h2>{% if user == profile.user %}<a class="text-link" href="{% url 'portfolio-add' %}">Tambah item</a>{% endif %}</div>
-    {% for item in profile.user.portfolio_items.all %}<article class="list-row"><div><h3>{{ item.title }}</h3><p>{{ item.description }}</p>{% if item.role %}<small>{{ item.role }}</small>{% endif %}{% if item.url %}<p><a class="text-link" href="{{ item.url }}" target="_blank" rel="noopener noreferrer">Buka karya ↗</a></p>{% endif %}</div>{% if user == profile.user %}<div class="detail-actions"><a class="text-link" href="{% url 'portfolio-edit' item.id %}">Edit</a><form method="post" action="{% url 'portfolio-delete' item.id %}">{% csrf_token %}<button class="text-button danger" type="submit">Hapus</button></form></div>{% endif %}</article>{% empty %}<p class="empty-copy">Belum ada item portofolio.</p>{% endfor %}
-  </section>
-  <section class="card profile-panel"><div class="section-heading"><h2>Pencapaian</h2>{% if user == profile.user %}<a class="text-link" href="{% url 'achievement-add' %}">Tambah pencapaian</a>{% endif %}</div>
-    {% for item in profile.user.achievements.all %}<article class="list-row"><div><h3>{{ item.title }}</h3><p>{{ item.issuer }}{% if item.awarded_on %} · {{ item.awarded_on|date:"F Y" }}{% endif %}</p>{% if item.proof_url %}<a class="text-link" href="{{ item.proof_url }}" target="_blank" rel="noopener noreferrer">Bukti ↗</a>{% endif %}</div></article>{% empty %}<p class="empty-copy">Belum ada pencapaian.</p>{% endfor %}
-  </section>
+</div>
+
+<!-- Two-Column Profile Grid -->
+<div class="admin-grid-layout" style="margin-bottom: 24px;">
+  <!-- Left Main Column: About, Research Domains & Papers -->
+  <div style="display:flex; flex-direction:column; gap:24px;">
+    <!-- About & Interests Card -->
+    <div class="card">
+      <h3 style="font-size:16px; font-weight:700; margin-bottom:12px; display:flex; align-items:center; gap:8px;">
+        <span class="material-symbols-outlined" style="color:var(--cobalt);">notes</span>
+        <span>Bio & Minat Kolaborasi</span>
+      </h3>
+      <p style="font-size:13.5px; line-height:1.6; color:var(--text-main); margin-bottom:14px;">
+        {{ profile.bio|default:"Profil ini belum menambahkan bio pengantar akademik." }}
+      </p>
+
+      {% if profile.interests %}
+      <div style="padding-top:14px; border-top:1px solid var(--border-subtle);">
+        <span style="font-size:12px; font-weight:600; color:var(--text-subtle); text-transform:uppercase;">Fokus Minat:</span>
+        <div style="font-size:13px; color:var(--text-muted); margin-top:2px;">{{ profile.interests }}</div>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Portfolio & Works (Stitch Peer-Reviewed Papers Reference) -->
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+        <h3 style="font-size:16px; font-weight:700; margin:0; display:flex; align-items:center; gap:8px;">
+          <span class="material-symbols-outlined" style="color:var(--cobalt);">description</span>
+          <span>Karya & Portofolio Riset</span>
+        </h3>
+        {% if user == profile.user %}
+        <a class="btn btn-secondary btn-sm" href="{% url 'portfolio-add' %}">
+          <span class="material-symbols-outlined">add</span>
+          <span>Tambah Item</span>
+        </a>
+        {% endif %}
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:14px;">
+        {% for item in profile.user.portfolio_items.all %}
+        <div style="padding:14px 16px; background-color:var(--surface-subtle); border:1px solid var(--border); border-radius:var(--radius-md);">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
+            <div>
+              <h4 style="font-size:15px; font-weight:700; margin-bottom:4px; color:var(--text-main);">
+                {{ item.title }}
+              </h4>
+              <p style="font-size:12.5px; color:var(--text-muted); margin-bottom:6px;">{{ item.description }}</p>
+              {% if item.role %}
+              <span class="badge badge-admin" style="font-size:10.5px; padding:2px 7px;">{{ item.role }}</span>
+              {% endif %}
+            </div>
+
+            {% if user == profile.user %}
+            <div style="display:flex; align-items:center; gap:6px;">
+              <a class="btn btn-ghost btn-sm" href="{% url 'portfolio-edit' item.id %}" title="Edit">
+                <span class="material-symbols-outlined" style="font-size:16px;">edit</span>
+              </a>
+              <form method="post" action="{% url 'portfolio-delete' item.id %}" style="display:inline;">
+                {% csrf_token %}
+                <button class="btn btn-ghost btn-sm" type="submit" title="Hapus" style="color:var(--danger);">
+                  <span class="material-symbols-outlined" style="font-size:16px;">delete</span>
+                </button>
+              </form>
+            </div>
+            {% endif %}
+          </div>
+
+          {% if item.url %}
+          <div style="margin-top:8px;">
+            <a href="{{ item.url }}" target="_blank" rel="noopener noreferrer" style="font-size:12.5px; font-weight:600; display:inline-flex; align-items:center; gap:4px;">
+              <span>Lihat Publikasi / Repositori</span>
+              <span class="material-symbols-outlined" style="font-size:14px;">open_in_new</span>
+            </a>
+          </div>
+          {% endif %}
+        </div>
+        {% empty %}
+        <div class="empty-state" style="padding:24px;">
+          <span style="font-size:13px; color:var(--text-subtle);">Belum ada karya atau portofolio terdaftar.</span>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Right Side Column: Skills & Honors -->
+  <div style="display:flex; flex-direction:column; gap:24px;">
+    <!-- Skills Matrix -->
+    <div class="card">
+      <h3 style="font-size:16px; font-weight:700; margin-bottom:14px; display:flex; align-items:center; gap:8px;">
+        <span class="material-symbols-outlined" style="color:var(--cobalt);">psychology</span>
+        <span>Domain Keahlian & Keterampilan</span>
+      </h3>
+
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        {% for item in skills %}
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 12px; background-color:var(--surface-subtle); border-radius:var(--radius-md); border:1px solid var(--border-subtle);">
+          <span style="font-weight:600; font-size:13px; color:var(--text-main);">{{ item.skill.name }}</span>
+          <span class="badge badge-student" style="font-size:11px;">{{ item.get_proficiency_display }}</span>
+        </div>
+        {% empty %}
+        <div class="empty-state" style="padding:20px;">
+          <span style="font-size:12.5px; color:var(--text-subtle);">Belum ada keahlian yang ditambahkan.</span>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Achievements & Awards (Stitch Honors Reference) -->
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <h3 style="font-size:16px; font-weight:700; margin:0; display:flex; align-items:center; gap:8px;">
+          <span class="material-symbols-outlined" style="color:var(--cobalt);">military_tech</span>
+          <span>Penghargaan & Hibah</span>
+        </h3>
+        {% if user == profile.user %}
+        <a class="btn btn-secondary btn-sm" href="{% url 'achievement-add' %}">
+          <span class="material-symbols-outlined">add</span>
+          <span>Tambah</span>
+        </a>
+        {% endif %}
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        {% for item in profile.user.achievements.all %}
+        <div style="padding:10px 12px; border-radius:var(--radius-md); background-color:var(--surface-subtle); border:1px solid var(--border-subtle);">
+          <div style="font-weight:600; font-size:13px; color:var(--text-main);">{{ item.title }}</div>
+          <div style="font-size:11.5px; color:var(--text-muted); margin-top:2px;">
+            {{ item.issuer }}{% if item.awarded_on %} · {{ item.awarded_on|date:"F Y" }}{% endif %}
+          </div>
+          {% if item.proof_url %}
+          <a href="{{ item.proof_url }}" target="_blank" rel="noopener noreferrer" style="font-size:11.5px; margin-top:4px; display:inline-block;">Bukti Verifikasi ↗</a>
+          {% endif %}
+        </div>
+        {% empty %}
+        <div class="empty-state" style="padding:20px;">
+          <span style="font-size:12.5px; color:var(--text-subtle);">Belum ada catatan penghargaan.</span>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
 </div>
 {% endblock %}

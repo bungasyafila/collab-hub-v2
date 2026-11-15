@@ -1,4 +1,112 @@
-.dsa-anchor-nav{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 30px}.dsa-anchor-nav a{padding:8px 12px;border:1px solid #e7e8eb;border-radius:999px;background:#fff;color:#576273;font-size:11px;font-weight:700}.dsa-anchor-nav a:hover{border-color:#b7caf0;color:var(--cobalt)}.dsa-section{--accent:var(--cobalt);--accent-soft:#eaf1ff;position:relative;margin:28px 0 38px;padding:24px;background:#fff;border:1px solid #e8e5df;border-left:4px solid var(--accent);border-radius:20px;box-shadow:var(--shadow);scroll-margin-top:90px}.dsa-blue{--accent:#075be5;--accent-soft:#eaf1ff}.dsa-teal{--accent:#147b6c;--accent-soft:#e3f5f1}.dsa-violet{--accent:#7955b2;--accent-soft:#f1eaff}.dsa-amber{--accent:#a87519;--accent-soft:#fff2da}.dsa-section .eyebrow{color:var(--accent)}.dsa-section-heading{display:flex;align-items:flex-start;gap:14px;margin-bottom:10px}.dsa-section-heading .dsa-icon{display:grid;place-items:center;flex:0 0 42px;height:42px;border-radius:14px;background:var(--accent-soft);color:var(--accent);font-size:22px}.dsa-section-heading .eyebrow{margin-bottom:4px}.dsa-section-heading h2{font-size:20px;line-height:1.2;margin:0 0 5px}.dsa-section-heading p:last-child{font-size:12px;color:var(--muted);margin:0}.dsa-section .method-note{font-size:10px;line-height:1.6;color:#748092;margin:12px 0}.dsa-section .dsa-card{border-top:3px solid color-mix(in srgb,var(--accent) 58%,white)}.dsa-section .dsa-card h3{font-size:15px;line-height:1.35;margin:0}.dsa-section .dsa-card h3 a:hover{color:var(--accent)}.dsa-section .match-score{background:var(--accent-soft);color:var(--accent)}.dsa-section .category-pill{background:var(--accent-soft);border-color:transparent;color:var(--accent)}.dsa-section .opportunity-summary{margin:0;color:#626c79}.dsa-section .skill-list{margin:4px 0}.dsa-section .opportunity-card{gap:10px}.dsa-section .people-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.person-card-top{display:flex;align-items:center;justify-content:space-between;width:100%}.dsa-section .person-card h3{font-size:15px;margin:0}.mini-heading{font-size:10px;color:#586475}.complement-chip{background:#e3f5f1!important;border-color:#ccece5!important;color:#147b6c!important}.neutral-skill{background:#f2f3f5!important;border-color:#e6e7eb!important;color:#717987!important}.project-matching-block{margin-top:28px;padding-top:21px;border-top:1px solid #e8ecef}.subsection-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin-bottom:13px}.subsection-heading h3{font-size:15px;margin:0 0 4px}.subsection-heading p{font-size:11px;color:var(--muted);margin:0}.project-match-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.project-match-card{display:flex;flex-direction:column;gap:8px;padding:15px;border:1px solid #e8ecea;border-radius:15px;background:#fbfefd}.project-match-card h4{font-size:13px;margin:0}.project-match-card h4 a:hover,.team-match-link{color:#147b6c}.project-match-card>p{font-size:10px;color:var(--muted);margin:0}.project-match-card .skill-list{margin:0}.team-match-link{margin-top:auto;padding-top:6px;font-size:10px;font-weight:800}.current-skills-panel{display:grid;gap:9px;padding:15px;margin:16px 0;background:#faf8ff;border:1px solid #eee7fa;border-radius:14px}.current-skills-panel>strong{font-size:11px}.current-skills-panel .text-link{justify-self:start;font-size:10px;color:#7955b2}.dsa-violet .skill-list span{background:#f1eaff;border-color:#e4d9f7;color:#69489f}.dsa-violet .missing-skill{background:#fff1e5!important;border-color:#f2dfca!important;color:#925122!important}.skill-match-list{display:grid;gap:11px}.skill-match-card{padding:15px 16px;border:1px solid #ece7f4;border-radius:14px;background:#fff}.skill-match-title{display:flex;align-items:center;justify-content:space-between;gap:12px}.skill-match-title .eyebrow{margin:0 0 3px;font-size:9px}.skill-match-title h3{font-size:13px;margin:0}.skill-match-title strong{font-size:20px;color:#7955b2}.skill-match-card>p{font-size:10px;color:var(--muted);margin:8px 0}.progress-track{height:8px;margin-top:10px;background:#eee9f5;border-radius:999px;overflow:hidden}.progress-track span{display:block;height:100%;min-width:2px;background:#7955b2;border-radius:inherit}.dsa-amber .dsa-section-heading .dsa-icon{font-weight:800}.skill-gap-list{display:grid;gap:9px}.skill-gap-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:12px;padding:13px 15px;border:1px solid #f0eadf;border-radius:13px;background:#fffdfa}.skill-gap-row strong{font-size:12px}.skill-gap-row p{font-size:10px;color:var(--muted);margin:3px 0 0}.gap-badge{padding:5px 9px;border-radius:999px;background:#fff2da;color:#8e631a;font-size:9px;font-weight:800;white-space:nowrap}.skill-gap-row .text-link{font-size:10px;color:#946718}.dsa-amber .method-note{margin-top:15px}
-.demo-badge{display:inline-flex;padding:3px 6px;border-radius:999px;background:#fff2da;color:#80601b;font-size:8px;font-weight:900;letter-spacing:.06em;vertical-align:middle}.project-match-card>.eyebrow{font-size:9px}
-@media(max-width:950px){.dsa-section .people-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.project-match-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:650px){.dsa-section{padding:17px 14px;margin:22px 0 29px}.dsa-section-heading h2{font-size:17px}.dsa-section .people-grid,.project-match-grid{grid-template-columns:1fr}.subsection-heading{align-items:flex-start;flex-direction:column}.skill-gap-row{grid-template-columns:1fr auto}.skill-gap-row .text-link{grid-column:1/-1}.dsa-anchor-nav{gap:6px}.dsa-anchor-nav a{padding:7px 9px;font-size:10px}}
+/* ==========================================================================
+   COLLAB HUB v2 — AI RECOMMENDATIONS & RESEARCH SYNERGY MATCHING
+   Inspired by Stitch "ai_recommendations_matching_collab_hub_desktop"
+   ========================================================================== */
+
+.synergy-header-banner {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  padding: 24px 28px;
+  margin-bottom: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  box-shadow: var(--shadow-card);
+  flex-wrap: wrap;
+}
+
+.synergy-selector {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background-color: var(--surface-subtle);
+  border: 1px solid var(--border);
+  padding: 8px 14px;
+  border-radius: var(--radius-md);
+}
+
+.synergy-score-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 13px;
+  background: linear-gradient(135deg, rgba(7, 89, 220, 0.12), rgba(85, 152, 245, 0.18));
+  color: var(--cobalt);
+  border: 1px solid var(--cobalt-border);
+}
+
+.synergy-card {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  transition: all 140ms ease;
+}
+
+.synergy-card:hover {
+  border-color: var(--sky);
+  box-shadow: var(--shadow-hover);
+  transform: translateY(-1px);
+}
+
+.synergy-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.synergy-researcher-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.synergy-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background-color: var(--cobalt-tint);
+  color: var(--cobalt);
+  font-size: 16px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.synergy-name {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-main);
+  margin-bottom: 2px;
+}
+
+.synergy-affiliation {
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.synergy-breakdown-box {
+  background-color: var(--surface-subtle);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 12px 16px;
+  font-size: 12.5px;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+.synergy-breakdown-box strong {
+  color: var(--text-main);
+}

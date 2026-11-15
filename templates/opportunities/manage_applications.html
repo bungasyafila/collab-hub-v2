@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Kelola Pelamar · {{ opportunity.title }} · COLLAB HUB{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="page-header-copy">
+    <span class="eyebrow">TATA KELOLA PELAMAR · {{ opportunity.get_category_display|upper }}</span>
+    <h1 class="page-title">Kelola Pelamar: {{ opportunity.title }}</h1>
+    <p class="page-description">Tinjau profil dan pesan proposal dari kandidat yang mendaftar pada peluang ini.</p>
+  </div>
+  <div class="page-header-actions">
+    <a class="btn btn-secondary btn-sm" href="{% url 'opportunity-detail' opportunity.slug %}">
+      <span class="material-symbols-outlined">arrow_back</span>
+      <span>Detail Peluang</span>
+    </a>
+  </div>
+</div>
+
+<div class="table-container">
+  <table class="academic-table">
+    <thead>
+      <tr>
+        <th>Kandidat</th>
+        <th>Pesan Pengajuan</th>
+        <th>Tanggal</th>
+        <th>Status</th>
+        <th>Keputusan</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for app in applications %}
+      <tr>
+        <td>
+          <div style="font-weight:700; font-size:14px; margin-bottom:2px;">
+            <a href="{% url 'public-profile' app.applicant.pk %}">{{ app.applicant.get_full_name|default:app.applicant.username }}</a>
+          </div>
+          <div style="font-size:12px; color:var(--text-muted);">
+            {{ app.applicant.field_of_study|default:"Mahasiswa" }}{% if app.applicant.institution %} · {{ app.applicant.institution }}{% endif %}
+          </div>
+        </td>
+        <td>
+          <div style="font-size:13px; color:var(--text-main); max-width:360px; line-height:1.45;">
+            {{ app.message|default:"(Tidak ada pesan tambahan)" }}
+          </div>
+        </td>
+        <td>
+          <span style="font-size:12px; color:var(--text-muted);">{{ app.created_at|date:"j M Y, H:i" }}</span>
+        </td>
+        <td>
+          <span class="badge {% if app.status == 'accepted' %}badge-success{% elif app.status == 'rejected' %}badge-warning{% elif app.status == 'pending' %}badge-student{% else %}badge-admin{% endif %}">
+            {{ app.get_status_display }}
+          </span>
+        </td>
+        <td>
+          {% if app.status == 'pending' %}
+          <div style="display:flex; gap:6px;">
+            <form method="post" style="display:inline;">
+              {% csrf_token %}
+              <input type="hidden" name="application_id" value="{{ app.pk }}">
+              <button class="btn btn-primary btn-sm" type="submit" name="status" value="accepted">
+                <span class="material-symbols-outlined" style="font-size:14px;">check</span>
+                <span>Terima</span>
+              </button>
+            </form>
+            <form method="post" style="display:inline;">
+              {% csrf_token %}
+              <input type="hidden" name="application_id" value="{{ app.pk }}">
+              <button class="btn btn-danger btn-sm" type="submit" name="status" value="rejected">
+                <span class="material-symbols-outlined" style="font-size:14px;">close</span>
+                <span>Tolak</span>
+              </button>
+            </form>
+          </div>
+          {% else %}
+          <span style="font-size:12px; color:var(--text-subtle);">Ditutup</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="5" style="text-align:center; padding:36px;">
+          <div class="empty-state" style="border:none; padding:0; margin:0;">
+            <span class="material-symbols-outlined" style="font-size:36px; color:var(--text-subtle);">group_off</span>
+            <h4 class="empty-state-title" style="margin-top:8px;">Belum Ada Pelamar</h4>
+            <p class="empty-state-desc">Belum ada kandidat yang mengajukan proposal untuk peluang ini.</p>
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
+

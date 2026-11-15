@@ -1,1 +1,94 @@
-{% extends "base.html" %}{% block title %}Proyek · COLLAB HUB{% endblock %}{% block content %}<div class="content"><div class="welcome"><div><p class="eyebrow">COLLABORATE · PROJECTS</p><h1>Jelajahi proyek</h1><p class="welcome-copy">Temukan tim dan proyek publik, atau mulai proyek baru.</p></div>{% if user.is_authenticated %}<a class="button-primary" href="{% url 'project-create' %}">+ Buat proyek</a>{% endif %}</div><form class="card filter-bar" method="get"><label class="filter-search">Cari proyek<input name="q" value="{{ query }}" placeholder="Nama, deskripsi, atau bidang"></label><button class="button-primary" type="submit">Cari</button><a class="text-link" href="{% url 'project-requests' %}">Permintaan saya</a></form><div class="opportunity-grid">{% for project in page %}<article class="card opportunity-card"><div class="opportunity-meta"><span class="category-pill">{{ project.category|default:"Proyek" }}</span><span class="status-pill">{{ project.get_status_display }}</span></div><h2><a href="{% url 'project-detail' project.slug %}">{{ project.title }}</a></h2><p>{{ project.description|default:"Belum ada deskripsi."|truncatechars:180 }}</p><div class="skill-list">{% for skill in project.skills.all|slice:":5" %}<span>{{ skill.name }}</span>{% endfor %}</div><div class="opportunity-footer"><span>{{ project.memberships.count }} anggota{% if project.max_members %} · maks. {{ project.max_members }}{% endif %}</span><a class="text-link" href="{% url 'project-detail' project.slug %}">Buka →</a></div></article>{% empty %}<div class="card empty-panel"><h2>Belum ada proyek untuk ditampilkan</h2><p>Buat proyek pertamamu atau kembali lagi nanti.</p></div>{% endfor %}</div></div>{% endblock %}
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Workspace Proyek Riset & Capstone · COLLAB HUB{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="page-header-copy">
+    <span class="eyebrow">WORKSPACE KOLABORASI</span>
+    <h1 class="page-title">Proyek Riset & Capstone Mahasiswa</h1>
+    <p class="page-description">
+      Inisiatif riset multidisiplin, sprint tugas akhir, dan program kreativitas mahasiswa (PKM).
+    </p>
+  </div>
+  <div class="page-header-actions">
+    <a class="btn btn-secondary btn-sm" href="{% url 'project-requests' %}">
+      <span class="material-symbols-outlined">group_add</span>
+      <span>Permintaan Saya</span>
+    </a>
+    {% if user.is_authenticated %}
+    <a class="btn btn-primary btn-sm" href="{% url 'project-create' %}">
+      <span class="material-symbols-outlined">add</span>
+      <span>Inisiatif Baru</span>
+    </a>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Search & Filtering Toolbar -->
+<form class="filter-toolbar" method="get">
+  <div style="flex: 1; min-width: 260px; position: relative;">
+    <span class="material-symbols-outlined search-icon" style="position:absolute; left:12px; top:50%; transform:translateY(-50%); color:var(--text-subtle);">search</span>
+    <input type="search" name="q" value="{{ query }}" placeholder="Cari inisiatif proyek, bidang keahlian, atau deskripsi..." style="padding-left: 38px;">
+  </div>
+  <button class="btn btn-primary btn-sm" type="submit">
+    <span class="material-symbols-outlined">search</span>
+    <span>Cari</span>
+  </button>
+  {% if query %}
+  <a class="btn btn-ghost btn-sm" href="{% url 'project-list' %}">Reset</a>
+  {% endif %}
+</form>
+
+<!-- Projects Cards Grid (Stitch projects_workspace Reference) -->
+<div class="cards-grid">
+  {% for project in page %}
+  <div class="project-card">
+    <div class="project-card-header">
+      <span class="badge badge-student">{{ project.category|default:"Inisiatif Riset" }}</span>
+      <span class="project-code-badge">{{ project.get_status_display }}</span>
+    </div>
+
+    <h3 class="project-title">
+      <a href="{% url 'project-detail' project.slug %}">{{ project.title }}</a>
+    </h3>
+
+    <p class="opportunity-desc">{{ project.description|default:"Inisiatif riset kolaboratif civitas akademika."|truncatechars:140 }}</p>
+
+    <div class="skill-tags">
+      {% for s in project.skills.all|slice:":4" %}
+      <span class="skill-tag">{{ s.name }}</span>
+      {% empty %}
+      <span class="skill-tag" style="color:var(--text-subtle);">Keahlian umum</span>
+      {% endfor %}
+    </div>
+
+    <div class="opportunity-meta-row">
+      <div class="team-avatar-stack">
+        <div class="avatar-stack-item">{{ project.owner.first_name|default:project.owner.username|slice:":1"|upper }}</div>
+        {% if project.memberships.count > 1 %}
+        <div class="avatar-stack-item">+{{ project.memberships.count|add:"-1" }}</div>
+        {% endif %}
+      </div>
+
+      <a class="btn btn-secondary btn-sm" href="{% url 'project-detail' project.slug %}">
+        <span>Workspace</span>
+        <span class="material-symbols-outlined" style="font-size:16px;">chevron_right</span>
+      </a>
+    </div>
+  </div>
+  {% empty %}
+  <div class="empty-state" style="grid-column: 1 / -1;">
+    <div class="empty-state-icon">
+      <span class="material-symbols-outlined">science</span>
+    </div>
+    <h4 class="empty-state-title">Belum Ada Proyek yang Ditemukan</h4>
+    <p class="empty-state-desc">Belum ada proyek yang cocok dengan kata kunci pencarian Anda. Inisiasi proyek baru sekarang!</p>
+    {% if user.is_authenticated %}
+    <a class="btn btn-primary btn-sm" href="{% url 'project-create' %}">Mulai Proyek Baru</a>
+    {% endif %}
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

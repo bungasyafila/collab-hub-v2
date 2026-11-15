@@ -1,15 +1,77 @@
 {% extends "base.html" %}
-{% block title %}Lamaran saya · COLLAB HUB{% endblock %}
+{% load static %}
+
+{% block title %}Lamaran Saya · COLLAB HUB{% endblock %}
+
 {% block content %}
-<div class="content">
-  <p class="eyebrow">KOLABORASI SAYA</p><h1>Lamaran peluang</h1>
-  <section class="card profile-panel">
-    {% for item in applications %}
-      <article class="list-row">
-        <div><h2><a href="{% url 'opportunity-detail' item.opportunity.slug %}">{{ item.opportunity.title }}</a></h2><p>{{ item.opportunity.organization }} · Diajukan {{ item.created_at|date:"j M Y" }}</p><span class="category-pill">{{ item.get_status_display }}</span></div>
-        {% if item.status == 'pending' %}<form method="post" action="{% url 'application-withdraw' item.pk %}">{% csrf_token %}<button class="text-button danger" type="submit">Batalkan lamaran</button></form>{% endif %}
-      </article>
-    {% empty %}<p class="empty-copy">Kamu belum mengajukan lamaran.</p>{% endfor %}
-  </section>
+<div class="page-header">
+  <div class="page-header-copy">
+    <span class="eyebrow">KOLABORASI SAYA</span>
+    <h1 class="page-title">Lamaran & Proposal Peluang</h1>
+    <p class="page-description">Pantau status seleksi proposal yang telah Anda ajukan ke berbagai hibah dan peluang.</p>
+  </div>
+  <div class="page-header-actions">
+    <a class="btn btn-secondary btn-sm" href="{% url 'opportunity-list' %}">
+      <span class="material-symbols-outlined">search</span>
+      <span>Jelajahi Peluang</span>
+    </a>
+  </div>
+</div>
+
+<div class="table-container">
+  <table class="academic-table">
+    <thead>
+      <tr>
+        <th>Peluang & Instansi</th>
+        <th>Tanggal Pengajuan</th>
+        <th>Status Seleksi</th>
+        <th>Tindakan</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in applications %}
+      <tr>
+        <td>
+          <div style="font-weight:700; font-size:14px; margin-bottom:2px;">
+            <a href="{% url 'opportunity-detail' item.opportunity.slug %}">{{ item.opportunity.title }}</a>
+          </div>
+          <div style="font-size:12px; color:var(--text-muted);">
+            {{ item.opportunity.organization }} · {{ item.opportunity.get_category_display }}
+          </div>
+        </td>
+        <td>
+          <span style="font-size:12.5px; color:var(--text-muted);">{{ item.created_at|date:"j M Y, H:i" }}</span>
+        </td>
+        <td>
+          <span class="badge {% if item.status == 'accepted' %}badge-success{% elif item.status == 'rejected' %}badge-warning{% elif item.status == 'pending' %}badge-student{% else %}badge-admin{% endif %}">
+            {{ item.get_status_display }}
+          </span>
+        </td>
+        <td>
+          {% if item.status == 'pending' %}
+          <form method="post" action="{% url 'application-withdraw' item.pk %}" style="display:inline;">
+            {% csrf_token %}
+            <button class="btn btn-danger btn-sm" type="submit" onclick="return confirm('Apakah Anda yakin ingin membatalkan lamaran ini?');">
+              <span>Batalkan</span>
+            </button>
+          </form>
+          {% else %}
+          <span style="font-size:12px; color:var(--text-subtle);">Selesai</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="4" style="text-align:center; padding:36px;">
+          <div class="empty-state" style="border:none; padding:0; margin:0;">
+            <span class="material-symbols-outlined" style="font-size:36px; color:var(--text-subtle);">assignment</span>
+            <h4 class="empty-state-title" style="margin-top:8px;">Belum Ada Lamaran yang Diajukan</h4>
+            <p class="empty-state-desc">Ajukan proposal pada kompetisi atau hibah riset yang sesuai dengan keahlian Anda.</p>
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
 </div>
 {% endblock %}

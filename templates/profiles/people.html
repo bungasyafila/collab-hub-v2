@@ -1,1 +1,114 @@
-{% extends "base.html" %}{% block title %}Temukan orang · COLLAB HUB{% endblock %}{% block content %}<div class="content"><p class="eyebrow">CONNECT · KOMUNITAS KAMPUS</p><h1>Temukan teman kolaborasi</h1><p class="welcome-copy">Jelajahi profil anggota berdasarkan bidang dan keterampilan.</p><form class="card filter-bar" method="get"><label class="filter-search">Cari orang atau skill<input type="search" name="q" value="{{ query }}" placeholder="Nama, bidang studi, institusi, atau keterampilan"></label><label>Peran<select name="role"><option value="">Semua peran</option>{% for value,label in roles %}<option value="{{ value }}"{% if role == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label><label>Skill<select name="skill"><option value="">Semua skill</option>{% for skill in skills %}<option value="{{ skill.id }}"{% if skill_id == skill.id|stringformat:"s" %} selected{% endif %}>{{ skill.name }}</option>{% endfor %}</select></label><button class="button-primary" type="submit">Cari</button></form><div class="people-grid">{% for person in page %}<article class="card person-card"><div class="avatar profile-avatar">{{ person.first_name|default:person.username|slice:":1"|upper }}</div><p class="eyebrow">{{ person.get_role_display }}</p><h2>{{ person.get_full_name|default:person.username }}</h2><p>{{ person.field_of_study }}{% if person.institution %} · {{ person.institution }}{% endif %}</p><p>{{ person.profile.bio|default:"Belum menambahkan bio."|truncatechars:130 }}</p><div class="skill-list">{% for item in person.user_skills.all|slice:":5" %}<span>{{ item.skill.name }}</span>{% endfor %}</div><div class="opportunity-footer"><a class="text-link" href="{% url 'public-profile' person.pk %}">Lihat profil →</a>{% if user.is_authenticated and user != person %}<form method="post" action="{% url 'message-start' %}">{% csrf_token %}<input type="hidden" name="user_id" value="{{ person.pk }}"><button class="text-button" type="submit">Pesan</button></form>{% endif %}</div></article>{% empty %}<div class="card empty-panel"><h2>Belum ada profil yang cocok</h2><p>Coba ubah pencarian atau filter.</p></div>{% endfor %}</div></div>{% endblock %}
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Temukan Rekan & Kolaborator Riset · COLLAB HUB{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="page-header-copy">
+    <span class="eyebrow">JEJARING AKADEMIK · KAMPUS</span>
+    <h1 class="page-title">Temukan Rekan & Kolaborator</h1>
+    <p class="page-description">
+      Jelajahi profil mahasiswa, dosen, dan asisten riset berdasarkan kecocokan keahlian, minat proyek, dan institusi.
+    </p>
+  </div>
+</div>
+
+<!-- Search & Filtering Toolbar (Stitch discover_people Reference) -->
+<form class="filter-toolbar" method="get">
+  <div style="flex: 1; min-width: 240px; position: relative;">
+    <span class="material-symbols-outlined search-icon" style="position:absolute; left:12px; top:50%; transform:translateY(-50%); color:var(--text-subtle);">search</span>
+    <input type="search" name="q" value="{{ query }}" placeholder="Cari nama, bidang riset, atau institusi..." style="padding-left: 38px;">
+  </div>
+
+  <div class="filter-group">
+    <select name="role" style="min-width: 140px; height: 40px;">
+      <option value="">Semua Peran</option>
+      {% for val, lbl in roles %}
+      <option value="{{ val }}"{% if role == val %} selected{% endif %}>{{ lbl }}</option>
+      {% endfor %}
+    </select>
+
+    <select name="skill" style="min-width: 160px; height: 40px;">
+      <option value="">Semua Keahlian</option>
+      {% for s in skills %}
+      <option value="{{ s.id }}"{% if skill_id == s.id|stringformat:"s" %} selected{% endif %}>{{ s.name }}</option>
+      {% endfor %}
+    </select>
+
+    <button class="btn btn-primary btn-sm" type="submit">
+      <span class="material-symbols-outlined">filter_list</span>
+      <span>Filter</span>
+    </button>
+    {% if query or role or skill_id %}
+    <a class="btn btn-ghost btn-sm" href="{% url 'people-search' %}">Reset</a>
+    {% endif %}
+  </div>
+</form>
+
+<!-- People Cards Grid -->
+<div class="cards-grid">
+  {% for person in page %}
+  <div class="card" style="display:flex; flex-direction:column; justify-content:space-between;">
+    <div>
+      <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom:14px;">
+        <div style="display:flex; align-items:center; gap:12px;">
+          <div class="avatar" style="width:44px; height:44px; font-size:16px;">
+            {{ person.first_name|default:person.username|slice:":1"|upper }}
+          </div>
+          <div>
+            <h3 style="font-size:16px; font-weight:700; margin:0 0 2px;">
+              <a href="{% url 'public-profile' person.pk %}">{{ person.get_full_name|default:person.username }}</a>
+            </h3>
+            <span style="font-size:12px; color:var(--text-muted);">
+              {{ person.field_of_study|default:"Akademisi" }}{% if person.institution %} · {{ person.institution }}{% endif %}
+            </span>
+          </div>
+        </div>
+
+        <span class="badge {% if person.role == 'lecturer' %}badge-lecturer{% elif person.role == 'student' %}badge-student{% else %}badge-admin{% endif %}">
+          {{ person.get_role_display }}
+        </span>
+      </div>
+
+      <p class="opportunity-desc" style="font-size:13px; margin-bottom:14px;">
+        {{ person.profile.bio|default:"Pengguna aktif Collab Hub yang terbuka untuk kolaborasi riset dan capstone."|truncatechars:120 }}
+      </p>
+
+      <div class="skill-tags">
+        {% for item in person.user_skills.all|slice:":4" %}
+        <span class="skill-tag">{{ item.skill.name }}</span>
+        {% empty %}
+        <span class="skill-tag" style="color:var(--text-subtle);">Profil umum</span>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="opportunity-meta-row" style="margin-top:14px;">
+      <a class="btn btn-secondary btn-sm" href="{% url 'public-profile' person.pk %}">
+        <span>Lihat Profil</span>
+      </a>
+
+      {% if user.is_authenticated and user != person %}
+      <form method="post" action="{% url 'message-start' %}" style="display:inline;">
+        {% csrf_token %}
+        <input type="hidden" name="user_id" value="{{ person.pk }}">
+        <button class="btn btn-primary btn-sm" type="submit">
+          <span class="material-symbols-outlined">chat</span>
+          <span>Pesan</span>
+        </button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+  {% empty %}
+  <div class="empty-state" style="grid-column: 1 / -1;">
+    <div class="empty-state-icon">
+      <span class="material-symbols-outlined">group_off</span>
+    </div>
+    <h4 class="empty-state-title">Tidak Ada Profil yang Cocok</h4>
+    <p class="empty-state-desc">Coba sesuaikan kata kunci pencarian, filter keahlian, atau filter peran.</p>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}
