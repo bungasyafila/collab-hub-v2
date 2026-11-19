@@ -22,6 +22,15 @@ class MessagingFlowTests(TestCase):
         self.assertRedirects(response, reverse("conversation-detail", args=[self.conversation.pk]))
         self.assertEqual(Conversation.objects.count(), 1)
 
+    def test_inbox_and_conversation_pages_render(self):
+        self.client.force_login(self.sender)
+        inbox_response = self.client.get(reverse("inbox"))
+        detail_response = self.client.get(reverse("conversation-detail", args=[self.conversation.pk]))
+        self.assertEqual(inbox_response.status_code, 200)
+        self.assertContains(inbox_response, "inbox-container")
+        self.assertEqual(detail_response.status_code, 200)
+        self.assertContains(detail_response, "conversation-container")
+
     def test_direct_conversation_pair_has_unique_database_key(self):
         with self.assertRaises(IntegrityError), transaction.atomic():
             Conversation.objects.create(direct_key=self.conversation.direct_key)

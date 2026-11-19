@@ -27,17 +27,14 @@
 </div>
 
 <!-- Search & Filtering Toolbar -->
-<form class="filter-toolbar" method="get">
-  <div style="flex: 1; min-width: 260px; position: relative;">
-    <span class="material-symbols-outlined search-icon" style="position:absolute; left:12px; top:50%; transform:translateY(-50%); color:var(--text-subtle);">search</span>
-    <input type="search" name="q" value="{{ query }}" placeholder="Cari inisiatif proyek, bidang keahlian, atau deskripsi..." style="padding-left: 38px;">
+<form class="filter-toolbar project-search-toolbar" method="get" role="search">
+  <div class="project-search-field">
+    <span class="material-symbols-outlined project-search-icon" aria-hidden="true">search</span>
+    <input type="search" name="q" value="{{ query }}" placeholder="Cari inisiatif proyek, bidang keahlian, atau deskripsi..." aria-label="Cari proyek">
+    <button class="project-search-submit" type="submit" aria-label="Cari proyek"><span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span></button>
   </div>
-  <button class="btn btn-primary btn-sm" type="submit">
-    <span class="material-symbols-outlined">search</span>
-    <span>Cari</span>
-  </button>
   {% if query %}
-  <a class="btn btn-ghost btn-sm" href="{% url 'project-list' %}">Reset</a>
+  <a class="project-search-reset" href="{% url 'project-list' %}">Hapus pencarian</a>
   {% endif %}
 </form>
 

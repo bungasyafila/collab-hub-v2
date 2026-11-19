@@ -15,13 +15,13 @@
 </div>
 
 <!-- Search & Filtering Toolbar (Stitch discover_people Reference) -->
-<form class="filter-toolbar" method="get">
-  <div style="flex: 1; min-width: 240px; position: relative;">
-    <span class="material-symbols-outlined search-icon" style="position:absolute; left:12px; top:50%; transform:translateY(-50%); color:var(--text-subtle);">search</span>
-    <input type="search" name="q" value="{{ query }}" placeholder="Cari nama, bidang riset, atau institusi..." style="padding-left: 38px;">
+<form class="filter-toolbar discovery-toolbar" method="get" role="search">
+  <div class="discovery-search-field">
+    <span class="material-symbols-outlined" aria-hidden="true">search</span>
+    <input type="search" name="q" value="{{ query }}" placeholder="Cari nama, bidang riset, atau institusi..." aria-label="Cari rekan">
   </div>
 
-  <div class="filter-group">
+  <div class="filter-group discovery-filter-group">
     <select name="role" style="min-width: 140px; height: 40px;">
       <option value="">Semua Peran</option>
       {% for val, lbl in roles %}

@@ -1,0 +1,4 @@
+{% extends "admin/base.html" %}
+{% load static %}
+{% block branding %}<div id="site-name"><a href="{% url 'admin:index' %}">COLLAB HUB <span>· ADMINISTRATION</span></a></div>{% endblock %}
+{% block extrastyle %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/admin-soft-brutalist.css' %}">{% endblock %}

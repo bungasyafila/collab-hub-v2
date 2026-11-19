@@ -6,15 +6,19 @@
 {% block extra_styles %}
 <link rel="stylesheet" href="{% static 'css/analytics.css' %}?v=20261115-visual">
 <link rel="stylesheet" href="{% static 'css/home.css' %}?v=20261115-visual">
+<link rel="stylesheet" href="{% static 'css/home-brutalist.css' %}?v=20261119-design">
+<link rel="stylesheet" href="{% static 'css/landing.css' %}?v=20261120-layout">
 {% endblock %}
 
 {% block content %}
-{% if user.is_superuser %}
+{% if not user.is_authenticated %}
+  {% include "core/landing.html" %}
+{% elif user.is_superuser %}
   <!-- Superuser Overview Header -->
   <div class="page-header">
     <div class="page-header-copy">
       <span class="eyebrow">TATA KELOLA · KONSOL SUPERUSER</span>
-      <h1 class="page-title">Ringkasan Eksekutif Collab Hub</h1>
+      <h1 class="page-title">Ringkasan COLLAB HUB</h1>
       <p class="page-description">Monitoring metrik civitas akademika, pertumbuhan pengguna, integritas proyek, dan tren keahlian kampus.</p>
     </div>
     <div class="page-header-actions">

@@ -34,13 +34,24 @@ class PrimaryNavigationParser(HTMLParser):
 
 
 class HomePageTests(TestCase):
-    def test_home_page_renders_foundation_state(self):
+    def test_logged_out_home_renders_public_landing(self):
         response = self.client.get(reverse("home"))
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "Ruang untuk bertumbuh bersama.")
+        self.assertContains(response, "Ide baik tumbuh saat bertemu")
+        self.assertContains(response, "Temukan rekan pertamamu")
+        self.assertContains(response, "Buat akun gratis")
         self.assertContains(response, "Belum ada peluang aktif")
-        self.assertContains(response, "Ringkasan bersumber dari data SQLite")
+
+    def test_logged_in_home_keeps_authenticated_dashboard(self):
+        user = User.objects.create_user(username="home-member", email="home@example.test", password="safe-pass-123")
+        self.client.force_login(user)
+
+        response = self.client.get(reverse("home"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Selamat datang, home-member")
+        self.assertNotContains(response, "Temukan rekan pertamamu")
 
 
 class CustomUserTests(TestCase):

@@ -211,11 +211,34 @@
 }
 
 /* Card Grids */
+.admin-grid-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 340px);
+  gap: 24px;
+  align-items: start;
+}
+
 .cards-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
   gap: 18px;
   margin-bottom: 32px;
+}
+
+.admin-side-rail { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.filter-toolbar.project-search-toolbar { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: 8px; margin: 16px 0 32px; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+.project-search-field { position: relative; width: min(100%, 420px); min-width: 0; }
+.project-search-field input { width: 100%; height: 44px; padding: 0 50px 0 42px; border: 2px solid var(--text-main); border-radius: 8px; background: #fffdf7; box-shadow: 2px 2px 0 var(--text-main); color: var(--text-main); font: 500 12px var(--font-body); }
+.project-search-field input::placeholder { color: #85847a; }
+.project-search-field input:focus { border-color: var(--cobalt); outline: 2px solid #3157ef36; outline-offset: 2px; }
+.project-search-icon { position: absolute; z-index: 1; top: 50%; left: 13px; transform: translateY(-50%); color: var(--cobalt); font-size: 18px; pointer-events: none; }
+.project-search-submit { position: absolute; top: 4px; right: 4px; display: grid; width: 34px; height: 34px; place-items: center; border: 1.5px solid var(--text-main); border-radius: 5px; background: var(--cobalt); box-shadow: 1px 1px 0 var(--text-main); color: white; cursor: pointer; transition: transform .14s, box-shadow .14s, background-color .14s; }
+.project-search-submit:hover { transform: translate(-1px,-1px); background: #203fca; box-shadow: 3px 3px 0 var(--text-main); }
+.project-search-reset { color: var(--text-muted); font-size: 11px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 600px) { .project-search-toolbar { margin: 14px 0 26px; } .project-search-field input { height: 42px; font-size: 11px; } .project-search-submit { top: 3px; right: 3px; width: 32px; height: 32px; } }
+
+@media (max-width: 1040px) {
+  .admin-grid-layout { grid-template-columns: minmax(0, 1fr); }
 }
 
 /* Opportunities Cards */

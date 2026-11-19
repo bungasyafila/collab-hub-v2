@@ -41,6 +41,7 @@ def user_management(request):
     return render(request, "accounts/user_management.html", {
         "page": page, "query": query, "selected_role": role, "selected_status": status,
         "roles": User.Role.choices,
+        "active_user_count": User.objects.filter(is_active=True).count(),
     })
 
 

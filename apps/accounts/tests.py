@@ -7,6 +7,16 @@ from .models import User
 
 
 class AccountFlowTests(TestCase):
+    def test_login_and_password_reset_pages_render(self):
+        self.assertEqual(self.client.get(reverse("login")).status_code, 200)
+        self.assertEqual(self.client.get(reverse("password-reset")).status_code, 200)
+        self.assertEqual(self.client.get(reverse("password-reset-done")).status_code, 200)
+
+    def test_password_reset_request_returns_confirmation_page(self):
+        User.objects.create_user(username="reset-user", email="reset@example.test", password="safe-pass-123")
+        response = self.client.post(reverse("password-reset"), {"email": "reset@example.test"})
+        self.assertRedirects(response, reverse("password-reset-done"))
+
     def test_registration_creates_hashed_user_and_profile(self):
         response = self.client.post(reverse("register"), {
             "username": "arunika", "email": "ARUNIKA@example.test", "first_name": "Aru",
