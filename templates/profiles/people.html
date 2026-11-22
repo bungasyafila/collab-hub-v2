@@ -70,6 +70,7 @@
           {{ person.get_role_display }}
         </span>
       </div>
+      {% if person.is_demo %}<span class="badge badge-warning" style="margin:-4px 0 10px;">DATA DEMO · SIMULASI</span>{% endif %}
 
       <p class="opportunity-desc" style="font-size:13px; margin-bottom:14px;">
         {{ person.profile.bio|default:"Pengguna aktif Collab Hub yang terbuka untuk kolaborasi riset dan capstone."|truncatechars:120 }}

@@ -14,10 +14,11 @@
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
 
   <link rel="stylesheet" href="{% static 'css/app.css' %}?v=20261115-visual">
-  <link rel="stylesheet" href="{% static 'css/domain.css' %}?v=20261120-layout">
+  <link rel="stylesheet" href="{% static 'css/domain.css' %}?v=20261122-multiskill">
   <link rel="stylesheet" href="{% static 'css/polish.css' %}?v=20261115-visual">
   {% block extra_styles %}{% endblock %}
   <link rel="stylesheet" href="{% static 'css/soft-brutalist.css' %}?v=20261120-search">
+  <link rel="stylesheet" href="{% static 'css/motion.css' %}?v=20261122-motion3">
 </head>
 <body>
   <div class="app-shell{% if not user.is_authenticated %} public-shell{% endif %}{% if request.resolver_match.url_name == 'register' %} registration-shell{% elif request.resolver_match.url_name == 'login' %} login-shell{% endif %}">
@@ -223,7 +224,7 @@
     {% endif %}
   </div>
 
-  <script src="{% static 'js/app.js' %}"></script>
+  <script src="{% static 'js/app.js' %}?v=20261122-motion2"></script>
   {% block extra_scripts %}{% endblock %}
 </body>
 </html>

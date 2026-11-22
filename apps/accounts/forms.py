@@ -45,3 +45,8 @@ class SignUpForm(forms.ModelForm):
 class LoginForm(AuthenticationForm):
     username = forms.CharField(label="Nama pengguna", widget=forms.TextInput(attrs={"autofocus": True}))
     password = forms.CharField(label="Kata sandi", strip=False, widget=forms.PasswordInput)
+
+    def confirm_login_allowed(self, user):
+        super().confirm_login_allowed(user)
+        if user.is_demo:
+            raise ValidationError("Akun data demo tidak dapat digunakan untuk masuk.")

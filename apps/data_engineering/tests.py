@@ -83,5 +83,6 @@ class DataEngineeringTests(TestCase):
         initial_user_count = User.objects.count()
         call_command("seed_demo_data", stdout=StringIO())
         self.assertEqual(User.objects.count(), initial_user_count)
-        self.assertEqual(User.objects.filter(is_demo=True).count(), 5)
-        self.assertTrue(Opportunity.objects.filter(title="Kompetisi Inovasi Kampus").exists())
+        self.assertEqual(User.objects.filter(is_demo=True).count(), 250)
+        self.assertEqual(User.objects.filter(is_demo=True, password__startswith="!").count(), 250)
+        self.assertTrue(Opportunity.objects.filter(title__startswith="[DEMO] ").exists())

@@ -8,7 +8,13 @@ User = get_user_model()
 
 
 class ProjectForm(forms.ModelForm):
-    skills = forms.ModelMultipleChoiceField(queryset=Skill.objects.order_by("name"), required=False, widget=forms.SelectMultiple(attrs={"size": 6}))
+    skills = forms.ModelMultipleChoiceField(
+        queryset=Skill.objects.order_by("name"),
+        required=False,
+        label="Keahlian yang dibutuhkan",
+        help_text="Pilih satu atau beberapa keahlian untuk inisiatif ini.",
+        widget=forms.CheckboxSelectMultiple(attrs={"class": "skill-requirements-picker"}),
+    )
 
     class Meta:
         model = Project

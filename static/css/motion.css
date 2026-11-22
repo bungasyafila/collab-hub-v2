@@ -1,0 +1,290 @@
+/* Shared, lightweight motion language for Django-rendered pages. */
+:root {
+  --motion-fast: 140ms;
+  --motion-standard: 220ms;
+  --motion-page: 280ms;
+  --motion-enter: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-press: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+@keyframes ch-page-enter {
+  from { opacity: 0; transform: translateY(7px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes ch-item-enter {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes ch-badge-enter {
+  from { opacity: 0; transform: scale(0.82); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes ch-page-exit {
+  to { opacity: 0; transform: translateY(-3px); }
+}
+
+@keyframes ch-landing-enter {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes ch-landing-sticker-enter {
+  from { opacity: 0; transform: rotate(7deg) translateY(7px); }
+  to { opacity: 1; transform: rotate(7deg); }
+}
+
+@keyframes ch-landing-float-one {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -10px; }
+}
+
+@keyframes ch-landing-float-two {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 8px; }
+}
+
+@keyframes ch-landing-grid-drift {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -4px; }
+}
+
+@keyframes ch-landing-sticker-float {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -5px; }
+}
+
+@keyframes ch-landing-brutal-pop {
+  0% { opacity: 0; translate: 0 24px; rotate: -2deg; scale: .94; }
+  68% { opacity: 1; translate: 0 -5px; rotate: .7deg; scale: 1.015; }
+  100% { opacity: 1; translate: 0 0; rotate: 0deg; scale: 1; }
+}
+
+@keyframes ch-landing-art-nudge {
+  0%, 100% { rotate: -2deg; }
+  50% { rotate: 2deg; }
+}
+
+@keyframes ch-landing-mark-burst {
+  0%, 100% { rotate: -8deg; scale: 1; }
+  50% { rotate: 8deg; scale: 1.12; }
+}
+
+@view-transition { navigation: auto; }
+
+.content { view-transition-name: main-content; }
+.sidebar { view-transition-name: app-sidebar; }
+.topbar { view-transition-name: app-topbar; }
+.public-topbar { view-transition-name: public-topbar; }
+.mobile-bottom-nav { view-transition-name: app-mobile-nav; }
+
+::view-transition-old(main-content) { animation: ch-page-exit 120ms ease-out both; }
+::view-transition-new(main-content) { animation: ch-landing-enter 260ms var(--motion-enter) both; }
+::view-transition-group(main-content),
+::view-transition-group(app-sidebar),
+::view-transition-group(app-topbar),
+::view-transition-group(public-topbar),
+::view-transition-group(app-mobile-nav) { animation: none; }
+::view-transition-old(app-sidebar),
+::view-transition-new(app-sidebar),
+::view-transition-old(app-topbar),
+::view-transition-new(app-topbar),
+::view-transition-old(public-topbar),
+::view-transition-new(public-topbar),
+::view-transition-old(app-mobile-nav),
+::view-transition-new(app-mobile-nav) { animation: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports not (view-transition-name: main-content) {
+    /* Incoming CSS motion is the fallback where cross-document transitions aren't available. */
+    .content > :not(.messages-container) { animation: ch-page-enter var(--motion-page) var(--motion-enter) both; }
+    .content .stat-grid > :nth-child(-n+6),
+    .content .cards-grid > :nth-child(-n+8),
+    .content .conversation-list > :nth-child(-n+8),
+    .content .chat-messages > .message-bubble:nth-child(-n+8),
+    .content .feed-card:nth-of-type(-n+6),
+    .content .notification-item:nth-child(-n+6) { animation: ch-item-enter 240ms var(--motion-enter) both; }
+    .content .stat-grid > :nth-child(1), .content .cards-grid > :nth-child(1), .content .conversation-list > :nth-child(1), .content .chat-messages > .message-bubble:nth-child(1), .content .feed-card:nth-of-type(1), .content .notification-item:nth-child(1) { animation-delay: 0ms; }
+    .content .stat-grid > :nth-child(2), .content .cards-grid > :nth-child(2), .content .conversation-list > :nth-child(2), .content .chat-messages > .message-bubble:nth-child(2), .content .feed-card:nth-of-type(2), .content .notification-item:nth-child(2) { animation-delay: 24ms; }
+    .content .stat-grid > :nth-child(3), .content .cards-grid > :nth-child(3), .content .conversation-list > :nth-child(3), .content .chat-messages > .message-bubble:nth-child(3), .content .feed-card:nth-of-type(3), .content .notification-item:nth-child(3) { animation-delay: 48ms; }
+    .content .stat-grid > :nth-child(4), .content .cards-grid > :nth-child(4), .content .conversation-list > :nth-child(4), .content .chat-messages > .message-bubble:nth-child(4), .content .feed-card:nth-of-type(4), .content .notification-item:nth-child(4) { animation-delay: 72ms; }
+    .content .stat-grid > :nth-child(5), .content .cards-grid > :nth-child(5), .content .conversation-list > :nth-child(5), .content .chat-messages > .message-bubble:nth-child(5), .content .feed-card:nth-of-type(5), .content .notification-item:nth-child(5) { animation-delay: 96ms; }
+    .content .stat-grid > :nth-child(6), .content .cards-grid > :nth-child(6), .content .conversation-list > :nth-child(6), .content .chat-messages > .message-bubble:nth-child(6), .content .feed-card:nth-of-type(6), .content .notification-item:nth-child(6) { animation-delay: 120ms; }
+    .content .cards-grid > :nth-child(7), .content .conversation-list > :nth-child(7) { animation-delay: 144ms; }
+    .content .cards-grid > :nth-child(8), .content .conversation-list > :nth-child(8) { animation-delay: 168ms; }
+  }
+
+  .nav-item,
+  .mobile-tab-item,
+  .sidebar-user,
+  .icon-btn,
+  .btn,
+  .feed-action-btn,
+  .filter-tab,
+  .conversation-item,
+  .project-search-submit,
+  .public-join,
+  .public-mobile-menu summary,
+  .public-links a,
+  .public-login,
+  .search-box input,
+  .project-search-field input,
+  .discovery-search-field input,
+  .academic-table tbody tr {
+    transition-property: color, background-color, border-color, box-shadow, opacity, transform;
+    transition-duration: var(--motion-fast);
+    transition-timing-function: ease-out;
+  }
+
+  .nav-item { position: relative; transition-duration: var(--motion-standard); }
+  .nav-item::before {
+    position: absolute;
+    inset: 8px auto 8px 0;
+    width: 3px;
+    border-radius: 0 3px 3px 0;
+    background: var(--cobalt);
+    content: "";
+    opacity: 0;
+    transform: scaleY(0.55);
+    transition: opacity var(--motion-fast) ease-out, transform var(--motion-standard) var(--motion-enter);
+  }
+  .nav-item.active::before { opacity: 1; transform: scaleY(1); }
+
+  .btn:not(:disabled):hover,
+  .icon-btn:hover,
+  .project-search-submit:hover,
+  .public-join:hover {
+    transform: translateY(-1px);
+  }
+  .btn:not(:disabled):active,
+  .icon-btn:active,
+  .feed-action-btn:active,
+  .project-search-submit:active,
+  .public-join:active,
+  .public-mobile-menu summary:active {
+    transform: scale(0.98);
+    transition-duration: 90ms;
+    transition-timing-function: var(--motion-press);
+  }
+  .btn:disabled,
+  .btn[aria-disabled="true"] { cursor: not-allowed; }
+
+  .opportunity-card,
+  .project-card,
+  .feed-card,
+  .chart-card,
+  .admin-side-card,
+  .stat-card,
+  .card {
+    transition-property: border-color, box-shadow, background-color;
+    transition-duration: var(--motion-standard);
+    transition-timing-function: ease-out;
+  }
+  .opportunity-card,
+  .project-card { transition-property: border-color, box-shadow, transform; }
+  .opportunity-card:hover,
+  .project-card:hover { transform: translateY(-2px); }
+  .feed-card:hover { box-shadow: var(--shadow-hover); }
+
+  .feed-action-btn .material-symbols-outlined { transition: color var(--motion-fast) ease-out, transform var(--motion-fast) var(--motion-enter); }
+  .feed-action-btn:hover .material-symbols-outlined { transform: scale(1.08); }
+  .conversation-item { transition-duration: var(--motion-standard); }
+  .conversation-item:hover { transform: translateX(2px); }
+  .message-bubble { transition: background-color var(--motion-fast) ease-out; }
+  [data-filter-item] { transition: opacity var(--motion-fast) ease-out, transform var(--motion-fast) var(--motion-enter); }
+  [data-filter-item].filter-motion-hidden { opacity: 0; transform: translateY(5px); pointer-events: none; }
+
+  .alert-message { transition: opacity var(--motion-fast) ease-out, transform var(--motion-fast) var(--motion-enter); }
+  .alert-message.is-closing { opacity: 0; transform: translateY(-4px); pointer-events: none; }
+  .badge-dot { animation: ch-badge-enter 180ms var(--motion-enter) both; }
+
+  .public-mobile-menu summary span { transition: transform var(--motion-fast) ease-out, opacity var(--motion-fast) ease-out; }
+  .public-mobile-menu[open] summary span:first-child { transform: translateY(5.5px) rotate(45deg); }
+  .public-mobile-menu[open] summary span:nth-child(2) { opacity: 0; }
+  .public-mobile-menu[open] summary span:last-child { transform: translateY(-5.5px) rotate(-45deg); }
+  .public-mobile-menu nav a { transition: color var(--motion-fast) ease-out, background-color var(--motion-fast) ease-out; }
+
+  .public-shell .content > .landing-page { animation: none; }
+  .landing-hero-copy { animation: ch-landing-enter 520ms var(--motion-enter) 30ms both; }
+  .landing-visual { animation: ch-landing-enter 620ms var(--motion-enter) 90ms both; }
+  .landing-float-one { animation: ch-landing-enter 440ms var(--motion-enter) 150ms both, ch-landing-float-one 6.1s ease-in-out 650ms infinite; }
+  .landing-float-two { animation: ch-landing-enter 480ms var(--motion-enter) 230ms both, ch-landing-float-two 5.7s ease-in-out 900ms infinite; }
+  .landing-sticker { animation: ch-landing-sticker-enter 460ms var(--motion-enter) 180ms both, ch-landing-sticker-float 7.4s ease-in-out 800ms infinite; }
+  .landing-visual-grid { animation: ch-landing-grid-drift 7.2s ease-in-out 500ms infinite; }
+  .landing-network {
+    transform: translate3d(var(--parallax-x, 0px), var(--parallax-y, 0px), 0);
+    transition: transform 180ms var(--motion-enter);
+  }
+  .landing-feature,
+  .landing-button,
+  .landing-text-link,
+  .landing-inline-link { transition-duration: var(--motion-standard); }
+  .landing-feature .feature-arrow,
+  .landing-text-link span,
+  .landing-inline-link span { transition: transform var(--motion-fast) var(--motion-enter); }
+
+  @media (hover: hover) and (pointer: fine) {
+    a.landing-feature:hover { transform: translate(-2px, -2px) scale(1.008); }
+    a.landing-feature:hover .feature-arrow { transform: translate(2px, -2px); }
+    .landing-button:hover { transform: translate(-1px, -1px) scale(1.01); }
+    .landing-text-link:hover span,
+    .landing-inline-link:hover span { transform: translate(2px, -2px); }
+  }
+
+  /* Give the public landing page a punchier neo-brutalist entrance and illustration rhythm. */
+  .landing-stats > *,
+  .landing-feature,
+  .landing-step-list > li {
+    animation: ch-landing-brutal-pop 560ms cubic-bezier(.2, 1.35, .35, 1) both;
+  }
+  .landing-stats > *:nth-child(2), .landing-feature:nth-child(2), .landing-step-list > li:nth-child(2) { animation-delay: 70ms; }
+  .landing-stats > *:nth-child(3), .landing-feature:nth-child(3), .landing-step-list > li:nth-child(3) { animation-delay: 140ms; }
+  .landing-stats > *:nth-child(4), .landing-feature:nth-child(4), .landing-step-list > li:nth-child(4) { animation-delay: 210ms; }
+  .landing-feature:nth-child(5) { animation-delay: 280ms; }
+  .landing-feature:nth-child(6) { animation-delay: 350ms; }
+  .landing-visual-grid { animation: ch-landing-art-nudge 9s ease-in-out 700ms infinite; }
+  .landing-sticker { animation: ch-landing-sticker-enter 460ms var(--motion-enter) 180ms both, ch-landing-sticker-float 7.4s ease-in-out 800ms infinite, ch-landing-mark-burst 5.8s ease-in-out 1s infinite; }
+  @media (hover: hover) and (pointer: fine) {
+  .feature-graphic-people i:nth-child(2), .feature-graphic-projects i, .feature-graphic-opportunities i,
+  .feature-graphic-community i, .feature-team-art i, .feature-message-art i { transition: translate 220ms var(--motion-enter), rotate 220ms var(--motion-enter); }
+  .landing-feature:hover .feature-graphic-people i:nth-child(2),
+  .landing-feature:hover .feature-graphic-projects i,
+  .landing-feature:hover .feature-graphic-opportunities i,
+  .landing-feature:hover .feature-graphic-community i,
+  .landing-feature:hover .feature-team-art i,
+  .landing-feature:hover .feature-message-art i { translate: 0 -5px; rotate: -3deg; }
+  .landing-feature:hover .feature-graphic-people i:nth-child(3),
+  .landing-feature:hover .feature-graphic-projects i:nth-of-type(2),
+  .landing-feature:hover .feature-graphic-community i:nth-of-type(2) { translate: 0 4px; rotate: 3deg; }
+  .landing-button:hover { box-shadow: 5px 5px 0 var(--lp-ink); }
+  }
+  a.landing-feature:active,
+  .landing-button:active { transform: scale(0.99); }
+
+  a:focus-visible,
+  button:focus-visible,
+  summary:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    transition: outline-offset var(--motion-fast) ease-out, box-shadow var(--motion-fast) ease-out;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+  }
+}

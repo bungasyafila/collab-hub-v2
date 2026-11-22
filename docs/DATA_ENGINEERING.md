@@ -1,6 +1,18 @@
 # Data Engineering
 
-Transactional profiles, skills, opportunities, applications, projects, community, and recommendation events in SQLite are the primary sources. Synthetic `seed_demo_data` records have `is_demo=True` on users and explicit labels in sample content.
+Transactional profiles, skills, opportunities, applications, projects, community, and recommendation events in SQLite are the primary sources. `seed_demo_data` imports `collab_hub_demo_seed_data.xlsx` from the repository root. Every demo account has `is_demo=True`, a reserved `.invalid` email and unusable password; login rejects demo accounts. Profile/content labels identify synthetic attributes and avoid claiming real-person verification.
+
+Run after migrations:
+
+```powershell
+python manage.py seed_demo_data
+# Optional workbook path:
+python manage.py seed_demo_data --workbook .\path\to\workbook.xlsx
+```
+
+The importer uses Python's standard library to read XLSX, checks required worksheets and columns before database writes, then imports atomically. It is idempotent using workbook IDs in deterministic slugs/content markers and upserts only its own marked records. Existing non-demo username/slug conflicts are skipped; row-level validation and unsupported mappings are printed. It does not provide a destructive cleanup switch because demo content may acquire real user interactions.
+
+Mapping notes: Teams become Project workspaces because no Team model exists. Project progress and task priority are retained as descriptive text. The workbook's `created_demo` and `joined_demo` values are synthetic labels, not dates, so database timestamps use import time. Post tags and optional project references are retained in post text because Post has no tag or project relation. Supported opportunity categories map directly; other categories map to `OTHER`, and already-expired opportunities import as closed. Since no source URLs are supplied, opportunities use reserved `.invalid` URLs. AnalyticsSkills supplies profile skills and synthetic proficiency; it is not written as model output. The workbook does not define applications, bookmarks, or recommendation scores, so the command does not fabricate them. Names can correspond to real people; all other imported profile attributes are disclosed as synthetic and unverified.
 
 ## Ingestion and transformation
 

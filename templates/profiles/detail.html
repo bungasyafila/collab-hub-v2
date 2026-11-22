@@ -27,6 +27,7 @@
           <span class="badge badge-admin">
             Visibilitas: {{ profile.get_visibility_display }}
           </span>
+          {% if profile.user.is_demo %}<span class="badge badge-warning">DATA DEMO · SIMULASI</span>{% endif %}
         </div>
 
         <h1 style="font-size:26px; font-weight:800; margin:0 0 4px; color:var(--text-main);">
@@ -72,6 +73,7 @@
       <p style="font-size:13.5px; line-height:1.6; color:var(--text-main); margin-bottom:14px;">
         {{ profile.bio|default:"Profil ini belum menambahkan bio pengantar akademik." }}
       </p>
+      {% if profile.user.is_demo %}<p class="form-help">Profil ini menggunakan data sintetis. Afiliasi dan atribut tidak diverifikasi; nama pada workbook dapat merujuk orang nyata.</p>{% endif %}
 
       {% if profile.interests %}
       <div style="padding-top:14px; border-top:1px solid var(--border-subtle);">

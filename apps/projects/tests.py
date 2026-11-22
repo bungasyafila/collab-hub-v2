@@ -6,6 +6,7 @@ from django.utils import timezone
 
 from apps.accounts.models import User
 from apps.notifications.models import Notification
+from apps.skills.models import Skill
 from .models import CollaborationRequest, Project, ProjectMember, Task
 
 
@@ -18,10 +19,13 @@ class ProjectFlowTests(TestCase):
 
     def test_create_project_makes_owner_a_member(self):
         self.client.force_login(self.owner)
-        response = self.client.post(reverse("project-create"), {"title": "Produk Baru", "category": "Riset", "description": "Buat produk akademik.", "status": Project.Status.PLANNING, "visibility": Project.Visibility.PUBLIC, "max_members": "4", "deadline": "", "skills": []})
+        python_skill = Skill.objects.create(name="Python")
+        data_skill = Skill.objects.create(name="Analisis Data")
+        response = self.client.post(reverse("project-create"), {"title": "Produk Baru", "category": "Riset", "description": "Buat produk akademik.", "status": Project.Status.PLANNING, "visibility": Project.Visibility.PUBLIC, "max_members": "4", "deadline": "", "skills": [python_skill.pk, data_skill.pk]})
         project = Project.objects.get(title="Produk Baru")
         self.assertRedirects(response, reverse("project-detail", args=[project.slug]))
         self.assertTrue(ProjectMember.objects.filter(project=project, user=self.owner, role=ProjectMember.Role.OWNER).exists())
+        self.assertSetEqual(set(project.skills.values_list("name", flat=True)), {"Python", "Analisis Data"})
 
     def test_join_request_owner_acceptance_adds_member_and_notifies(self):
         self.client.force_login(self.member)

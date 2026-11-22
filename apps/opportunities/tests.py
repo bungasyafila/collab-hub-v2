@@ -28,16 +28,17 @@ class OpportunityFlowTests(TestCase):
 
     def test_owner_can_create_opportunity_and_set_skills(self):
         self.client.force_login(self.owner)
+        research_skill = Skill.objects.create(name="Metodologi Riset")
         response = self.client.post(reverse("opportunity-create"), {
             "title": "Kompetisi Data", "category": Opportunity.Category.COMPETITION, "organization": "Komunitas",
             "location": "Daring", "summary": "Kompetisi data terbuka.", "description": "Ajang analisis data.",
             "eligibility": "Mahasiswa", "deadline": (timezone.localdate() + timedelta(days=14)).isoformat(),
             "source_name": "Penyelenggara", "source_url": "https://example.test/kompetisi", "status": Opportunity.Status.OPEN,
-            "skills": [self.skill.pk],
+            "skills": [self.skill.pk, research_skill.pk],
         })
         created = Opportunity.objects.get(title="Kompetisi Data")
         self.assertRedirects(response, reverse("opportunity-detail", args=[created.slug]))
-        self.assertQuerySetEqual(created.skills.all(), [self.skill])
+        self.assertSetEqual(set(created.skills.values_list("name", flat=True)), {"Python", "Metodologi Riset"})
 
     def test_application_owner_cannot_apply_and_duplicate_application_is_blocked(self):
         self.client.force_login(self.applicant)

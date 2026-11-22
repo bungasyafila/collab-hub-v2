@@ -5,7 +5,13 @@ from .models import Opportunity, OpportunitySkillRequirement
 
 
 class OpportunityForm(forms.ModelForm):
-    skills = forms.ModelMultipleChoiceField(queryset=Skill.objects.order_by("name"), required=False, widget=forms.SelectMultiple(attrs={"size": 6}), label="Keterampilan yang dibutuhkan")
+    skills = forms.ModelMultipleChoiceField(
+        queryset=Skill.objects.order_by("name"),
+        required=False,
+        widget=forms.CheckboxSelectMultiple(attrs={"class": "skill-requirements-picker"}),
+        label="Keterampilan yang dibutuhkan",
+        help_text="Pilih satu atau beberapa keterampilan yang diperlukan.",
+    )
 
     class Meta:
         model = Opportunity
