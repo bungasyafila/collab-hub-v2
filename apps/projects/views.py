@@ -7,6 +7,7 @@ from django.db.models import Count, Q
 from django.http import HttpResponseForbidden
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.text import slugify
+from data_science.recommendation import project_match
 
 from apps.accounts.models import User
 from apps.notifications.models import Notification
@@ -16,23 +17,59 @@ from .models import CollaborationRequest, Project, ProjectMember, Task
 User = get_user_model()
 
 
+def _project_has_open_slot(project, exclude_requester_id=None):
+    if not project.max_members:
+        return True
+    pending = CollaborationRequest.objects.filter(project=project, status=CollaborationRequest.Status.PENDING)
+    if exclude_requester_id:
+        pending = pending.exclude(requester_id=exclude_requester_id)
+    return project.memberships.count() + pending.count() < project.max_members
+
+
 def project_list(request):
     projects = Project.objects.filter(visibility=Project.Visibility.PUBLIC)
     if request.user.is_authenticated:
         projects = (projects | Project.objects.filter(memberships__user=request.user)).distinct()
-    projects = projects.annotate(member_count=Count("memberships", distinct=True)).select_related("owner").order_by("-updated_at", "title")
+    projects = projects.annotate(
+        member_count=Count("memberships", distinct=True),
+        pending_count=Count("join_requests", filter=Q(join_requests__status=CollaborationRequest.Status.PENDING), distinct=True),
+    ).select_related("owner").order_by("-updated_at", "title")
     query = request.GET.get("q", "").strip()
+    skill_id = request.GET.get("skill", "")
+    tab = request.GET.get("tab", "all")
     if query:
         projects = projects.filter(Q(title__icontains=query) | Q(description__icontains=query) | Q(category__icontains=query))
-    page = Paginator(projects, 12).get_page(request.GET.get("page"))
+    if skill_id.isdigit():
+        projects = projects.filter(skills__id=int(skill_id))
+    if request.user.is_authenticated and tab == "mine":
+        projects = projects.filter(owner=request.user)
+    elif request.user.is_authenticated and tab == "team":
+        projects = projects.filter(memberships__user=request.user)
+    projects = projects.distinct().select_related("owner").prefetch_related("skills", "memberships__user__user_skills__skill")
+    rows = list(projects)
     member_ids = set()
     if request.user.is_authenticated:
-        member_ids = set(ProjectMember.objects.filter(user=request.user, project__in=page.object_list).values_list("project_id", flat=True))
-    return render(request, "projects/list.html", {"page": page, "query": query, "member_ids": member_ids})
+        member_ids = set(ProjectMember.objects.filter(user=request.user, project__in=rows).values_list("project_id", flat=True))
+        for project in rows:
+            project.matching = project_match(request.user, project)
+            project.open_for_members = project.status in (Project.Status.PLANNING, Project.Status.ACTIVE) and project.matching["vacancies"] > 0
+        if tab == "recommended":
+            rows = [project for project in rows if project.matching["personalized"] and project.open_for_members and project.owner_id != request.user.pk and project.pk not in member_ids]
+            rows.sort(key=lambda project: (-project.matching["team_score"], -project.matching["score"], project.title.casefold()))
+        elif tab == "recruiting":
+            rows = [project for project in rows if project.open_for_members]
+        else:
+            rows.sort(key=lambda project: project.updated_at, reverse=True)
+    else:
+        rows.sort(key=lambda project: project.updated_at, reverse=True)
+        for project in rows:
+            project.open_for_members = project.status in (Project.Status.PLANNING, Project.Status.ACTIVE)
+    page = Paginator(rows, 12).get_page(request.GET.get("page"))
+    return render(request, "projects/list.html", {"page": page, "query": query, "member_ids": member_ids, "skill_id": skill_id, "tab": tab})
 
 
 def project_detail(request, slug):
-    project = get_object_or_404(Project.objects.select_related("owner").prefetch_related("skills", "memberships__user", "tasks"), slug=slug)
+    project = get_object_or_404(Project.objects.select_related("owner").prefetch_related("skills", "memberships__user__user_skills__skill", "tasks"), slug=slug)
     is_member = request.user.is_authenticated and ProjectMember.objects.filter(project=project, user=request.user).exists()
     if project.visibility == Project.Visibility.PRIVATE and not (is_member or request.user == project.owner or request.user.is_superuser):
         return HttpResponseForbidden("Proyek ini hanya dapat dilihat oleh anggota.")
@@ -44,15 +81,26 @@ def project_detail(request, slug):
             join_form.add_error(None, "Kamu sudah menjadi anggota proyek ini.")
         elif project.status in (Project.Status.COMPLETED, Project.Status.ARCHIVED):
             join_form.add_error(None, "Proyek ini tidak menerima anggota baru.")
+        elif not _project_has_open_slot(project, exclude_requester_id=request.user.pk):
+            join_form.add_error(None, "Kapasitas anggota proyek sudah penuh.")
         elif join_form.is_valid():
-            join_request, created = CollaborationRequest.objects.update_or_create(project=project, requester=request.user, defaults={"message": join_form.cleaned_data["message"], "status": CollaborationRequest.Status.PENDING})
-            if created:
-                Notification.objects.create(recipient=project.owner, actor=request.user, kind=Notification.Kind.PROJECT_REQUEST, message=f"{request.user.get_full_name() or request.user.username} meminta bergabung ke {project.title}.", url=f"/projects/{project.slug}/")
-            messages.success(request, "Permintaan bergabung dikirim.")
-            return redirect("project-detail", slug=slug)
+            with transaction.atomic():
+                locked_project = Project.objects.select_for_update().get(pk=project.pk)
+                if not _project_has_open_slot(locked_project, exclude_requester_id=request.user.pk):
+                    join_form.add_error(None, "Kapasitas anggota proyek baru saja penuh.")
+                    created = False
+                else:
+                    join_request, created = CollaborationRequest.objects.update_or_create(project=locked_project, requester=request.user, defaults={"message": join_form.cleaned_data["message"], "status": CollaborationRequest.Status.PENDING})
+            if join_form.is_valid():
+                if created:
+                    Notification.objects.create(recipient=project.owner, actor=request.user, kind=Notification.Kind.PROJECT_REQUEST, message=f"{request.user.get_full_name() or request.user.username} meminta bergabung ke {project.title}.", url=f"/projects/{project.slug}/")
+                messages.success(request, "Permintaan bergabung dikirim.")
+                return redirect("project-detail", slug=slug)
     pending_request = CollaborationRequest.objects.filter(project=project, requester=request.user, status=CollaborationRequest.Status.PENDING).first() if request.user.is_authenticated else None
     incoming = CollaborationRequest.objects.filter(project=project, status=CollaborationRequest.Status.PENDING).select_related("requester") if request.user == project.owner else []
-    return render(request, "projects/detail.html", {"project": project, "is_member": is_member, "join_form": join_form, "pending_request": pending_request, "incoming": incoming, "task_choices": Task.Status.choices, "can_team_match": is_member or project.owner_id == request.user.pk or request.user.is_superuser})
+    matching = project_match(request.user, project) if request.user.is_authenticated else None
+    accepting_members = project.status in (Project.Status.PLANNING, Project.Status.ACTIVE) and _project_has_open_slot(project, exclude_requester_id=request.user.pk if request.user.is_authenticated else None)
+    return render(request, "projects/detail.html", {"project": project, "is_member": is_member, "join_form": join_form, "pending_request": pending_request, "incoming": incoming, "task_choices": Task.Status.choices, "can_team_match": is_member or project.owner_id == getattr(request.user, "pk", None) or request.user.is_superuser, "matching": matching, "accepting_members": accepting_members, "show_join_form": accepting_members or bool(join_form.errors)})
 
 
 @login_required

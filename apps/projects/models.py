@@ -21,10 +21,15 @@ class Project(models.Model):
     slug = models.SlugField(max_length=210, unique=True)
     category = models.CharField(max_length=80, blank=True)
     description = models.TextField(blank=True)
+    team_needs = models.TextField(blank=True, help_text="Jelaskan peran, kontribusi, atau jumlah anggota tambahan yang diharapkan.")
     status = models.CharField(max_length=12, choices=Status.choices, default=Status.PLANNING)
     visibility = models.CharField(max_length=8, choices=Visibility.choices, default=Visibility.PUBLIC)
     max_members = models.PositiveSmallIntegerField(null=True, blank=True)
     deadline = models.DateField(null=True, blank=True)
+    funding_opportunity = models.ForeignKey(
+        "opportunities.Opportunity", null=True, blank=True, on_delete=models.SET_NULL,
+        related_name="funded_projects", verbose_name="Peluang Akademik sumber pendanaan",
+    )
     skills = models.ManyToManyField(Skill, through="ProjectSkillRequirement", related_name="projects", blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

@@ -1,16 +1,17 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block title %}Workspace Proyek Riset & Capstone · COLLAB HUB{% endblock %}
+{% block title %}Proyek & Kolaborasi · COLLAB HUB{% endblock %}
 
 {% block content %}
 <div class="page-header">
   <div class="page-header-copy">
     <span class="eyebrow">WORKSPACE KOLABORASI</span>
-    <h1 class="page-title">Proyek Riset & Capstone Mahasiswa</h1>
+    <h1 class="page-title">Proyek & Kolaborasi</h1>
     <p class="page-description">
-      Inisiatif riset multidisiplin, sprint tugas akhir, dan program kreativitas mahasiswa (PKM).
+      Temukan rekan, bentuk tim, dan wujudkan penelitian atau proyek bersama.
     </p>
+    {% if user.is_authenticated %}<p class="page-description">Skor proyek memakai 65% kebutuhan skill berbobot wajib/opsional dan 35% relevansi topik. Cakupan tim dan skill gap ditampilkan terpisah; angka bukan peluang keberhasilan.</p>{% endif %}
   </div>
   <div class="page-header-actions">
     <a class="btn btn-secondary btn-sm" href="{% url 'project-requests' %}">
@@ -26,11 +27,15 @@
   </div>
 </div>
 
+{% if user.is_authenticated %}<nav class="project-tabs" aria-label="Filter proyek"><a class="filter-tab{% if tab == 'all' %} active{% endif %}" href="?tab=all&q={{ query|urlencode }}&skill={{ skill_id }}">Semua Proyek</a><a class="filter-tab{% if tab == 'recommended' %} active{% endif %}" href="?tab=recommended&q={{ query|urlencode }}&skill={{ skill_id }}">Rekomendasi untuk Kamu</a><a class="filter-tab{% if tab == 'recruiting' %} active{% endif %}" href="?tab=recruiting&q={{ query|urlencode }}&skill={{ skill_id }}">Mencari Anggota</a><a class="filter-tab{% if tab == 'team' %} active{% endif %}" href="?tab=team&q={{ query|urlencode }}&skill={{ skill_id }}">Tim Saya</a><a class="filter-tab{% if tab == 'mine' %} active{% endif %}" href="?tab=mine&q={{ query|urlencode }}&skill={{ skill_id }}">Proyek Saya</a></nav>{% endif %}
+
 <!-- Search & Filtering Toolbar -->
 <form class="filter-toolbar project-search-toolbar" method="get" role="search">
   <div class="project-search-field">
     <span class="material-symbols-outlined project-search-icon" aria-hidden="true">search</span>
     <input type="search" name="q" value="{{ query }}" placeholder="Cari inisiatif proyek, bidang keahlian, atau deskripsi..." aria-label="Cari proyek">
+    <input type="hidden" name="tab" value="{{ tab }}">
+    <input type="hidden" name="skill" value="{{ skill_id }}">
     <button class="project-search-submit" type="submit" aria-label="Cari proyek"><span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span></button>
   </div>
   {% if query %}
@@ -46,12 +51,15 @@
       <span class="badge badge-student">{{ project.category|default:"Inisiatif Riset" }}</span>
       <span class="project-code-badge">{{ project.get_status_display }}</span>
     </div>
+    {% if user.is_authenticated %}{% if project.matching.personalized %}<p class="synergy-score-pill">{{ project.matching.score_pct }}% cocok untukmu · {{ project.matching.team_coverage_pct }}% kebutuhan tim terpenuhi</p>{% else %}<p class="skill-tag">Lengkapi profil untuk melihat kecocokan personal</p>{% endif %}{% endif %}
 
     <h3 class="project-title">
       <a href="{% url 'project-detail' project.slug %}">{{ project.title }}</a>
     </h3>
 
     <p class="opportunity-desc">{{ project.description|default:"Inisiatif riset kolaboratif civitas akademika."|truncatechars:140 }}</p>
+
+    {% if user.is_authenticated and project.matching.personalized %}<div class="project-match-explanation">{% if project.matching.matched_skills %}<span><strong>Cocok:</strong> {{ project.matching.matched_skills|join:", " }}</span>{% endif %}{% if project.matching.missing_skills %}<span><strong>Skill proyek di luar profilmu:</strong> {{ project.matching.missing_skills|join:", " }}</span>{% endif %}{% if project.matching.team_missing %}<span><strong>Tim masih membutuhkan:</strong> {{ project.matching.team_missing|join:", " }}</span>{% endif %}</div>{% endif %}
 
     <div class="skill-tags">
       {% for s in project.skills.all|slice:":4" %}
@@ -62,6 +70,7 @@
     </div>
 
     <div class="opportunity-meta-row">
+      <span class="project-list-capacity">{{ project.member_count|default:project.memberships.count }}{% if project.max_members %}/{{ project.max_members }} anggota{% else %} anggota · kapasitas terbuka{% endif %}{% if project.pending_count %} · {{ project.pending_count }} permintaan menunggu{% endif %}{% if project.open_for_members %} · menerima anggota{% endif %}</span>
       <div class="team-avatar-stack">
         <div class="avatar-stack-item">{{ project.owner.first_name|default:project.owner.username|slice:":1"|upper }}</div>
         {% if project.memberships.count > 1 %}
@@ -70,7 +79,7 @@
       </div>
 
       <a class="btn btn-secondary btn-sm" href="{% url 'project-detail' project.slug %}">
-        <span>Workspace</span>
+        <span>Lihat detail</span>
         <span class="material-symbols-outlined" style="font-size:16px;">chevron_right</span>
       </a>
     </div>
@@ -88,4 +97,5 @@
   </div>
   {% endfor %}
 </div>
+{% if page.paginator.num_pages > 1 %}<nav class="pagination-row" aria-label="Paginasi proyek">{% if page.has_previous %}<a class="btn btn-secondary btn-sm" href="?tab={{ tab }}&q={{ query|urlencode }}&skill={{ skill_id }}&page={{ page.previous_page_number }}">Sebelumnya</a>{% endif %}<span>Halaman {{ page.number }} dari {{ page.paginator.num_pages }}</span>{% if page.has_next %}<a class="btn btn-secondary btn-sm" href="?tab={{ tab }}&q={{ query|urlencode }}&skill={{ skill_id }}&page={{ page.next_page_number }}">Berikutnya</a>{% endif %}</nav>{% endif %}
 {% endblock %}

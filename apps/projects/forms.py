@@ -2,6 +2,7 @@ from django import forms
 from django.contrib.auth import get_user_model
 
 from apps.skills.models import Skill
+from apps.opportunities.models import Opportunity
 from .models import Project, ProjectSkillRequirement, Task
 
 User = get_user_model()
@@ -18,11 +19,15 @@ class ProjectForm(forms.ModelForm):
 
     class Meta:
         model = Project
-        fields = ["title", "category", "description", "status", "visibility", "max_members", "deadline"]
-        widgets = {"description": forms.Textarea(attrs={"rows": 5}), "deadline": forms.DateInput(attrs={"type": "date"})}
+        fields = ["title", "category", "description", "team_needs", "funding_opportunity", "status", "visibility", "max_members", "deadline"]
+        widgets = {"description": forms.Textarea(attrs={"rows": 5}), "team_needs": forms.Textarea(attrs={"rows": 3}), "deadline": forms.DateInput(attrs={"type": "date"})}
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        self.fields["funding_opportunity"].queryset = Opportunity.objects.order_by("title")
+        self.fields["funding_opportunity"].required = False
+        self.fields["funding_opportunity"].label = "Peluang Akademik sumber pendanaan (opsional)"
+        self.fields["funding_opportunity"].help_text = "Hubungkan proyek dengan peluang pendanaan yang relevan jika tersedia."
         if self.instance.pk:
             self.fields["skills"].initial = self.instance.skills.all()
 

@@ -6,6 +6,7 @@ from django.utils import timezone
 
 from apps.accounts.models import User
 from apps.notifications.models import Notification
+from apps.opportunities.models import Opportunity
 from apps.skills.models import Skill
 from .models import CollaborationRequest, Project, ProjectMember, Task
 
@@ -27,6 +28,14 @@ class ProjectFlowTests(TestCase):
         self.assertTrue(ProjectMember.objects.filter(project=project, user=self.owner, role=ProjectMember.Role.OWNER).exists())
         self.assertSetEqual(set(project.skills.values_list("name", flat=True)), {"Python", "Analisis Data"})
 
+    def test_project_can_link_to_an_academic_funding_opportunity(self):
+        opportunity = Opportunity.objects.create(owner=self.owner, title="Hibah Riset", slug="hibah-riset", category=Opportunity.Category.RESEARCH, organization="LPPM", summary="Pendanaan penelitian", description="Program hibah", deadline=timezone.localdate() + timedelta(days=30), source_name="LPPM", source_url="https://example.test/hibah")
+        self.client.force_login(self.owner)
+        response = self.client.post(reverse("project-create"), {"title": "Riset Baru", "category": "Penelitian", "description": "Deskripsi", "funding_opportunity": opportunity.pk, "status": Project.Status.PLANNING, "visibility": Project.Visibility.PUBLIC, "max_members": 4})
+        project = Project.objects.get(title="Riset Baru")
+        self.assertRedirects(response, reverse("project-detail", args=[project.slug]))
+        self.assertEqual(project.funding_opportunity, opportunity)
+
     def test_join_request_owner_acceptance_adds_member_and_notifies(self):
         self.client.force_login(self.member)
         response = self.client.post(reverse("project-detail", args=[self.project.slug]), {"action": "join", "message": "Saya tertarik."})
@@ -45,6 +54,35 @@ class ProjectFlowTests(TestCase):
         self.project.save()
         response = self.client.get(reverse("project-detail", args=[self.project.slug]))
         self.assertEqual(response.status_code, 403)
+
+    def test_project_detail_shows_candidate_team_match_and_skill_gaps(self):
+        skill = Skill.objects.create(name="Python")
+        self.project.skills.add(skill)
+        self.member.user_skills.create(skill=skill, proficiency="advanced")
+        self.client.force_login(self.member)
+        response = self.client.get(reverse("project-detail", args=[self.project.slug]))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Kecocokan kamu dengan tim:")
+        self.assertContains(response, "Kebutuhan tim yang belum tercakup")
+
+    def test_join_request_is_blocked_when_project_capacity_is_full(self):
+        self.client.force_login(self.member)
+        another = User.objects.create_user(username="another", email="another@example.test", password="safe-pass-123")
+        ProjectMember.objects.create(project=self.project, user=another)
+        response = self.client.post(reverse("project-detail", args=[self.project.slug]), {"action": "join", "message": "Saya tertarik"})
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Kapasitas anggota proyek sudah penuh")
+        self.assertFalse(CollaborationRequest.objects.filter(project=self.project, requester=self.member).exists())
+
+    def test_pending_request_reserves_the_last_available_project_slot(self):
+        first = self.member
+        second = User.objects.create_user(username="second", email="second@example.test", password="safe-pass-123")
+        self.client.force_login(first)
+        self.client.post(reverse("project-detail", args=[self.project.slug]), {"action": "join", "message": "Saya tertarik"})
+        self.client.force_login(second)
+        response = self.client.post(reverse("project-detail", args=[self.project.slug]), {"action": "join", "message": "Saya juga tertarik"})
+        self.assertContains(response, "Kapasitas anggota proyek sudah penuh")
+        self.assertFalse(CollaborationRequest.objects.filter(project=self.project, requester=second).exists())
 
     def test_stranger_cannot_accept_project_request(self):
         stranger = User.objects.create_user(username="stranger", email="stranger@example.test", password="safe-pass-123")

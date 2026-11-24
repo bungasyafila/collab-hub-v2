@@ -59,11 +59,34 @@
 
   <div class="home-workspace">
     <main class="home-primary-column">
+      {% if user.is_authenticated %}
+      <section class="home-section" aria-labelledby="personalized-title">
+        <div class="home-section-heading"><div><span class="home-section-kicker">DIPERSONALISASI</span><h2 id="personalized-title">Rekomendasi untuk Kamu</h2><p>Diurutkan dari skill, bidang studi, dan kebutuhan tim yang belum terpenuhi.</p></div><a class="home-text-link" href="{% url 'recommendations' %}">Semua rekomendasi</a></div>
+        {% for item in personalized_projects %}
+        <article class="home-project-card personalized-project-card">
+          <div class="home-project-icon"><span class="material-symbols-outlined">science</span></div>
+          <div class="home-project-content">
+            <div class="home-project-meta"><span class="home-tag">{{ item.project.category|default:"Proyek akademik" }}</span><span class="home-project-status">{{ item.project.get_status_display }}</span><span class="synergy-score-pill">{{ item.score_pct }}% cocok untukmu</span></div>
+            <h3><a href="{% url 'project-detail' item.project.slug %}">{{ item.project.title }}</a></h3>
+            <p>{{ item.project.description|default:"Deskripsi proyek belum tersedia."|truncatechars:150 }}</p>
+            <div class="skill-tags">{% for skill in item.matched_skills|slice:":3" %}<span class="skill-tag">Cocok: {{ skill }}</span>{% endfor %}{% for skill in item.team_missing|slice:":3" %}<span class="skill-tag">Tim perlu: {{ skill }}</span>{% endfor %}</div>
+            <div class="personalized-project-meta">{{ item.member_count }} anggota{% if item.pending_count %} · {{ item.pending_count }} permintaan menunggu{% endif %}{% if item.project.max_members %} · kapasitas {{ item.project.max_members }}{% else %} · kapasitas terbuka{% endif %} · cakupan tim {{ item.team_coverage_pct }}%{% if item.contributes %} · kontribusimu: {{ item.contributes|join:", " }}{% endif %}</div>
+            <a class="btn btn-secondary btn-sm" href="{% url 'project-detail' item.project.slug %}">Lihat detail</a>
+          </div>
+          <a class="home-card-arrow" href="{% url 'project-detail' item.project.slug %}" aria-label="Lihat {{ item.project.title }}"><span class="material-symbols-outlined">north_east</span></a>
+        </article>
+        {% empty %}<p>Belum ada proyek terbuka yang cocok. Lengkapi skill atau minat profilmu untuk rekomendasi lebih baik.</p>{% endfor %}
+        {% if personalized_opportunities %}<h3 class="personalized-list-heading">Peluang Akademik</h3>{% endif %}
+        {% for item in personalized_opportunities %}<a class="home-opportunity-row personalized-opportunity-row" href="{% url 'opportunity-detail' item.opportunity.slug %}"><span class="home-opportunity-icon"><span class="material-symbols-outlined">workspace_premium</span></span><span class="home-opportunity-info"><strong>{{ item.opportunity.title }}</strong><span>{{ item.opportunity.get_category_display }} · {{ item.opportunity.organization }}</span></span><span class="personalized-row-score">{{ item.score_pct }}% cocok</span><span class="material-symbols-outlined home-opportunity-arrow">chevron_right</span></a>{% endfor %}
+        {% if personalized_people %}<h3 class="personalized-list-heading">Rekan Kolaborasi yang Melengkapi</h3>{% endif %}
+        {% for item in personalized_people %}<a class="home-opportunity-row personalized-person-row" href="{% url 'public-profile' item.user.pk %}"><span class="home-opportunity-icon"><span class="material-symbols-outlined">group</span></span><span class="home-opportunity-info"><strong>{{ item.user.get_full_name|default:item.user.username }}</strong><span>{{ item.user.field_of_study|default:"Bidang akademik belum dicantumkan" }} · Pelengkap: {{ item.complementary_skills|join:", "|default:"belum tercantum" }}</span></span><span class="personalized-row-score">{{ item.score_pct }}% cocok</span><span class="material-symbols-outlined home-opportunity-arrow">chevron_right</span></a>{% endfor %}
+      </section>
+      {% endif %}
       <section class="home-section" aria-labelledby="home-projects-title">
         <div class="home-section-heading">
           <div>
             <span class="home-section-kicker">RUANG KERJA</span>
-            <h2 id="home-projects-title">Proyek kolaborasi</h2>
+            <h2 id="home-projects-title">Proyek & Kolaborasi</h2>
             <p>Inisiatif terbaru yang terbuka untuk dilihat.</p>
           </div>
           <a class="home-text-link" href="{% url 'project-list' %}">Semua proyek <span class="material-symbols-outlined">arrow_forward</span></a>
@@ -102,7 +125,7 @@
         <div class="home-section-heading">
           <div>
             <span class="home-section-kicker">PELUANG KOLABORASI</span>
-            <h2 id="home-opportunities-title">Peluang & hibah</h2>
+            <h2 id="home-opportunities-title">Peluang Akademik</h2>
           </div>
           <a class="home-text-link" href="{% url 'opportunity-list' %}">Jelajahi semua <span class="material-symbols-outlined">arrow_forward</span></a>
         </div>
@@ -125,6 +148,7 @@
     </main>
 
     <aside class="home-rail">
+      <section class="home-rail-card"><div class="home-rail-heading"><span class="home-rail-heading-icon material-symbols-outlined">trending_up</span><h2>Trending Skills</h2></div><p>Pasokan profil dan kebutuhan proyek aktif dari data platform.{% if contains_demo_data %} Agregat mencakup akun demo/simulasi.{% endif %}</p><div class="skill-tags">{% for row in trending_skills.demanded|slice:":5" %}<a class="skill-tag" href="{% url 'project-list' %}?skill={{ row.skill_id }}">{{ row.skill }} · {{ row.project_demand }} proyek</a>{% empty %}<span>Belum ada kebutuhan proyek tercatat.</span>{% endfor %}</div></section>
       <section class="home-rail-card" aria-labelledby="home-toolkit-title">
         <div class="home-rail-heading">
           <span class="home-rail-heading-icon material-symbols-outlined">apps</span>

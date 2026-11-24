@@ -1,0 +1,13 @@
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+const template = String.raw`C:\Users\BUNGA SYAFILA\Downloads\Template Brone.pptx`;
+const packageRoot = String.raw`C:\Program Files\WindowsApps\OpenAI.CodexPrimaryRuntime.v26-1119-907-0_26.1119.907.0_x64__3k8sg7r9htsxt\dependencies\node\node_modules\@oai\artifact-tool`;
+const { FileBlob, PresentationFile } = await import(pathToFileURL(path.join(packageRoot, 'dist', 'artifact_tool.mjs')).href);
+const p = await PresentationFile.importPptx(await FileBlob.load(template));
+const props = (x) => [...new Set([...Object.keys(x ?? {}), ...Object.getOwnPropertyNames(Object.getPrototypeOf(x ?? {}))])];
+console.log('slides', props(p.slides));
+console.log('slide', props(p.slides.items[2]));
+console.log('layouts', props(p.layouts));
+console.log('shapes', props(p.slides.items[2].shapes));
+console.log('shape', props(p.slides.items[2].shapes.items[0]));
+console.log('layout names', p.layouts.items.map(x => [x.id, x.name]));

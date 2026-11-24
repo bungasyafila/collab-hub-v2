@@ -1,18 +1,27 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block title %}Kolokium Akademik & Feed Komunitas · COLLAB HUB{% endblock %}
+{% block title %}Komunitas Kampus · COLLAB HUB{% endblock %}
+
+{% block extra_styles %}<link rel="stylesheet" href="{% static 'css/community-insights.css' %}?v=20261122-skill-plots">{% endblock %}
 
 {% block content %}
 <div class="page-header">
   <div class="page-header-copy">
-    <span class="eyebrow">DISKUSI AKADEMIK · KOLOKIUM</span>
-    <h1 class="page-title">Kolokium & Komunitas Kampus</h1>
-    <p class="page-description">
-      Ruang bertukar wawasan metodologi, berbagi benchmark riset, mengumumkan slot alat laboratorium, dan mencari tim proyek.
-    </p>
+    <span class="eyebrow">RUANG KOLABORASI</span>
+    <h1 class="page-title">Komunitas Kampus</h1>
+    <p class="page-description">Tempat berbagi informasi, berdiskusi, dan menemukan teman kolaborasi untuk kegiatan akademik.</p>
   </div>
 </div>
+
+<section class="community-insights" aria-labelledby="trending-skills-title">
+  <div class="community-insights-heading"><div><span class="eyebrow">DATA KOLABORASI</span><h2 id="trending-skills-title">Trending Skills</h2><p>Skill yang banyak dibutuhkan dan dimiliki oleh pengguna di komunitas.</p>{% if contains_demo_data %}<span class="badge badge-warning">Agregat mencakup akun demo/simulasi</span>{% endif %}</div></div>
+  <div class="community-insights-grid">
+    <article class="community-insight-card"><h3>Banyak Dibutuhkan</h3><p>Jumlah proyek aktif yang mencari setiap skill.</p>{% if trending_chart_data.demanded %}{{ trending_chart_data.demanded|json_script:"trending-demand-data" }}<div id="trending-demand-chart" data-route="{% url 'project-list' %}" class="community-skill-chart" role="img" aria-label="Grafik jumlah proyek yang membutuhkan setiap skill"></div>{% else %}<div class="insight-empty insight-empty-state"><span>Belum ada kebutuhan skill proyek.</span></div>{% endif %}</article>
+    <article class="community-insight-card"><h3>Banyak Dimiliki</h3><p>Jumlah pengguna unik yang memiliki skill.</p>{% if trending_chart_data.owned %}{{ trending_chart_data.owned|json_script:"trending-owned-data" }}<div id="trending-owned-chart" data-route="{% url 'people-search' %}" class="community-skill-chart" role="img" aria-label="Grafik jumlah pengguna yang memiliki setiap skill"></div>{% else %}<div class="insight-empty insight-empty-state"><span>Belum ada skill pada profil.</span></div>{% endif %}</article>
+    <article class="community-insight-card"><h3>Perlu Dikembangkan</h3><p>Perbandingan permintaan dan ketersediaan skill.</p><div class="insight-legend"><span><i class="legend-demand"></i>Permintaan</span><span><i class="legend-supply"></i>Pasokan</span><span><i class="legend-gap"></i>Kekurangan</span></div>{% if trending_chart_data.gaps %}{{ trending_chart_data.gaps|json_script:"trending-gap-data" }}<div id="trending-gap-chart" data-route="{% url 'project-list' %}" class="community-skill-chart" role="img" aria-label="Grafik perbandingan permintaan, pasokan, dan kekurangan skill"></div>{% else %}<div class="insight-empty insight-empty-state"><span class="material-symbols-outlined">check_circle</span><strong>Belum ada skill yang kekurangan pasokan</strong><span>Ketersediaan skill saat ini sudah mencukupi kebutuhan proyek.</span></div>{% endif %}</article>
+  </div>
+</section>
 
 <div class="admin-grid-layout" style="margin-bottom: 24px;">
   <!-- Left Main Column: Post Composer & Feed Stream -->
@@ -22,7 +31,7 @@
     <div class="card" style="margin-bottom: 24px;">
       <h3 style="font-size:15px; font-weight:700; margin-bottom:12px; display:flex; align-items:center; gap:8px;">
         <span class="material-symbols-outlined" style="color:var(--cobalt);">edit_note</span>
-        <span>Mulai Diskusi Baru di Kolokium</span>
+        <span>Buat Diskusi Baru</span>
       </h3>
       <form method="post" enctype="multipart/form-data" action="{% url 'post-create' %}">
         {% csrf_token %}
@@ -45,6 +54,7 @@
     {% endif %}
 
     <!-- Feed Posts Stream (Stitch community_feed Reference) -->
+    <h2 class="community-discussions-title">Diskusi Terbaru</h2>
     <div style="display:flex; flex-direction:column; gap:16px;">
       {% for post in page %}
       <div class="feed-card">
@@ -122,7 +132,7 @@
         <div class="empty-state-icon">
           <span class="material-symbols-outlined">forum</span>
         </div>
-        <h4 class="empty-state-title">Belum Ada Postingan di Kolokium</h4>
+        <h4 class="empty-state-title">Belum Ada Diskusi</h4>
         <p class="empty-state-desc">Jadilah yang pertama membagikan topik penelitian atau kebutuhan kolaborasi kampus.</p>
       </div>
       {% endfor %}
@@ -134,7 +144,7 @@
     <div class="admin-side-card community-guide-card">
       <h3 class="admin-side-title">
         <span class="material-symbols-outlined" style="color:var(--cobalt);">edit_square</span>
-        <span>Mulai diskusi</span>
+        <span>Mulai Diskusi</span>
       </h3>
       <p class="community-guide-copy">Bagikan pertanyaan riset, wawasan, atau kebutuhan kolaborasi agar dapat ditanggapi komunitas.</p>
       <a class="btn btn-primary btn-sm" href="{% url 'post-create' %}">
@@ -150,9 +160,14 @@
         <span>Integritas Akademik</span>
       </h3>
       <p style="font-size:12.5px; color:var(--text-muted); line-height:1.5; margin:0;">
-        Kolokium ini didedikasikan untuk kolaborasi positif sivitas akademika. Jaga etika penelitian, hindari plagiarisme, dan hargai keragaman disiplin ilmu.
+        Ruang ini didedikasikan untuk kolaborasi positif sivitas akademika. Jaga etika penelitian, hindari plagiarisme, dan hargai keragaman disiplin ilmu.
       </p>
     </div>
   </div>
 </div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% url 'plotly-bundle' %}" defer></script>
+<script src="{% static 'js/community-insights.js' %}?v=20261122-skill-plots" defer></script>
 {% endblock %}

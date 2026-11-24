@@ -111,7 +111,34 @@
         {% endif %}
       </div>
     </div>
+
+    <div class="chart-card">
+      <div class="chart-card-header">
+        <h3 class="chart-card-title">Peluang menurut kategori</h3>
+        <span class="chart-card-badge">Distribusi</span>
+      </div>
+      <div class="plotly-chart-wrapper">
+        {% if category_chart %}
+          {{ category_chart|json_script:"category-data" }}
+          <div id="category-chart" class="plotly-chart" role="img" aria-label="Distribusi peluang berdasarkan kategori"></div>
+        {% else %}
+          <div class="empty-state"><p class="empty-state-desc">Belum ada peluang untuk dikelompokkan.</p></div>
+        {% endif %}
+      </div>
+    </div>
   </div>
+</div>
+
+<div class="card" style="margin-bottom:24px;">
+  <h3 style="font-size:16px;font-weight:700;margin:0 0 8px;">Evaluasi offline rekomendasi</h3>
+  {% if evaluation.available %}
+  <p class="page-description">Dihitung dari {{ evaluation.sample_size }} feedback eksplisit; metrik hanya mewakili sampel ini.</p>
+  <div class="analytics-chart-grid">
+    <div><strong>Precision@{{ evaluation.k }}</strong><div>{{ evaluation.precision_at_k|floatformat:3 }}</div></div>
+    <div><strong>Recall@{{ evaluation.k }}</strong><div>{{ evaluation.recall_at_k|floatformat:3 }}</div></div>
+    <div><strong>nDCG@{{ evaluation.k }}</strong><div>{{ evaluation.ndcg_at_k|floatformat:3 }}</div></div>
+  </div>
+  {% else %}<p class="page-description">{{ evaluation.reason }}</p>{% endif %}
 </div>
 
 <!-- Analytics Section 2: Skills & Demand / Gap Analysis -->
@@ -219,13 +246,13 @@
     <div class="page-header-copy">
       <span class="eyebrow">UNSUPERVISED MACHINE LEARNING</span>
       <h2 class="page-title" style="font-size: 20px;">Peta Klastering Profil K-Means (PCA 2D)</h2>
-      <p class="page-description">Segmentasi eksploratif pola keahlian civitas akademika menggunakan standardisasi vektor dan evaluasi Silhouette Score.</p>
+      <p class="page-description">Segmentasi eksploratif pola keahlian civitas akademika dengan maksimal 3 cluster. Silhouette Score tetap ditampilkan untuk membantu menilai kualitas pengelompokan.</p>
     </div>
     <form method="post" action="{% url 'analytics-run-clustering' %}">
       {% csrf_token %}
       <button class="btn btn-primary btn-sm" type="submit">
         <span class="material-symbols-outlined">play_arrow</span>
-        <span>Jalankan K-Means</span>
+        <span>Jalankan K-Means (maks. 3 cluster)</span>
       </button>
     </form>
   </div>

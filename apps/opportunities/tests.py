@@ -26,6 +26,30 @@ class OpportunityFlowTests(TestCase):
         self.assertContains(response, "Riset Kampus")
         self.assertEqual(response.context["page"].paginator.count, 1)
 
+    def test_grouped_research_filter_includes_legacy_research_category(self):
+        response = self.client.get(reverse("opportunity-list"), {"category": "research_program"})
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Riset Kampus")
+        self.assertEqual(response.context["page"].paginator.count, 1)
+
+    def test_grouped_funding_filter_uses_explicit_category(self):
+        funding = Opportunity.objects.create(
+            title="Hibah Mahasiswa", slug="hibah-mahasiswa", category=Opportunity.Category.FUNDING,
+            organization="Penyelenggara", summary="Dukungan riset.", description="Informasi hibah.",
+            deadline=timezone.localdate() + timedelta(days=20), source_name="Penyelenggara",
+            source_url="https://example.test/hibah",
+        )
+        response = self.client.get(reverse("opportunity-list"), {"category": "funding"})
+        self.assertContains(response, funding.title)
+        self.assertNotContains(response, self.opportunity.title)
+
+    def test_logged_in_opportunity_results_show_profile_match_percentage(self):
+        self.client.force_login(self.applicant)
+        self.applicant.user_skills.create(skill=self.skill)
+        response = self.client.get(reverse("opportunity-list"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "% cocok")
+
     def test_owner_can_create_opportunity_and_set_skills(self):
         self.client.force_login(self.owner)
         research_skill = Skill.objects.create(name="Metodologi Riset")

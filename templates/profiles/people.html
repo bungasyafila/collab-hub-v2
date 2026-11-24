@@ -11,6 +11,7 @@
     <p class="page-description">
       Jelajahi profil mahasiswa, dosen, dan asisten riset berdasarkan kecocokan keahlian, minat proyek, dan institusi.
     </p>
+    {% if user.is_authenticated %}<p class="page-description">Skor memakai 35% skill pelengkap kandidat, 25% kesamaan skill profil, dan 40% relevansi bidang, minat, serta bio. Skor bukan probabilitas keberhasilan.</p>{% endif %}
   </div>
 </div>
 
@@ -70,7 +71,9 @@
           {{ person.get_role_display }}
         </span>
       </div>
+      {% if user.is_authenticated and user != person %}{% if person.match_score_pct != None %}<span class="synergy-score-pill">{{ person.match_score_pct }}% cocok dengan profilmu</span>{% else %}<span class="skill-tag">Lengkapi profil untuk skor kecocokan</span>{% endif %}{% endif %}
       {% if person.is_demo %}<span class="badge badge-warning" style="margin:-4px 0 10px;">DATA DEMO · SIMULASI</span>{% endif %}
+      {% if user.is_authenticated and user != person and person.matching.score_pct != None %}<div class="person-match-breakdown"><strong>Skill sama:</strong> {{ person.matching.same_skills|join:", "|default:"Belum ada" }}<br><strong>Skill pelengkap:</strong> {{ person.matching.complementary_skills|join:", "|default:"Belum tersedia" }}<br><strong>Relevansi bidang/minat:</strong> {{ person.matching.topic_similarity|floatformat:2 }}</div>{% endif %}
 
       <p class="opportunity-desc" style="font-size:13px; margin-bottom:14px;">
         {{ person.profile.bio|default:"Pengguna aktif Collab Hub yang terbuka untuk kolaborasi riset dan capstone."|truncatechars:120 }}

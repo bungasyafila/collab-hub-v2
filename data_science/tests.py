@@ -12,7 +12,7 @@ from apps.recommendations.models import RecommendationEvent, RecommendationFeedb
 from apps.skills.models import Skill, UserSkill
 from .clustering import build_student_clusters
 from .evaluation import recommendation_evaluation
-from .recommendation import collaborator_recommendations, opportunity_recommendations
+from .recommendation import collaborator_recommendations, opportunity_match, opportunity_recommendations, project_match, project_recommendations
 from .skill_gap import skill_gap_summary
 from .team_matching import team_match
 
@@ -49,6 +49,7 @@ class RecommendationTests(TestCase):
         self.user = User.objects.create_user(username="learner", email="learner@example.test", password="pass", field_of_study="Data Science")
         self.owner = User.objects.create_user(username="owner", email="owner@example.test", password="pass")
         self.python = Skill.objects.create(name="Python")
+        self.design = Skill.objects.create(name="UI Design")
         self.user.user_skills.create(skill=self.python, proficiency=UserSkill.Proficiency.ADVANCED)
         self.active = Opportunity.objects.create(
             owner=self.owner, title="Analisis Data", slug="analisis-data", category=Opportunity.Category.RESEARCH,
@@ -72,6 +73,16 @@ class RecommendationTests(TestCase):
         self.assertIn("cosine similarity", result["reason"])
         self.assertLessEqual(result["items"][0]["score"], 1)
 
+    def test_opportunity_match_respects_minimum_proficiency(self):
+        requirement = self.active.opportunityskillrequirement_set.get(skill=self.python)
+        requirement.minimum_proficiency = UserSkill.Proficiency.EXPERT
+        requirement.save(update_fields=["minimum_proficiency"])
+
+        result = opportunity_match(self.user, self.active)
+
+        self.assertEqual(result["matched_skills"], [])
+        self.assertEqual(result["missing_skills"], ["Python"])
+
     def test_cold_start_returns_guidance_instead_of_fake_scores(self):
         new_user = User.objects.create_user(username="new", email="new@example.test", password="pass")
         result = opportunity_recommendations(new_user)
@@ -80,7 +91,7 @@ class RecommendationTests(TestCase):
 
     def test_collaborator_recommendation_excludes_private_and_unavailable_profiles(self):
         candidate = User.objects.create_user(username="designer", email="designer@example.test", password="pass", field_of_study="Design")
-        candidate.user_skills.create(skill=Skill.objects.create(name="UI Design"))
+        candidate.user_skills.create(skill=self.design)
         private = User.objects.create_user(username="private", email="private@example.test", password="pass")
         private.profile.visibility = Profile.Visibility.PRIVATE
         private.profile.save()
@@ -92,6 +103,32 @@ class RecommendationTests(TestCase):
         self.assertTrue(result["available"])
         self.assertEqual([row["user"] for row in result["items"]], [candidate])
         self.assertEqual(result["items"][0]["complementary_skills"], ["UI Design"])
+
+    def test_project_recommendations_rank_a_candidate_who_fills_a_team_skill_gap(self):
+        owner = User.objects.create_user(username="project-owner", email="project-owner@example.test", password="pass", field_of_study="Informatika")
+        project = Project.objects.create(owner=owner, title="Analisis data pendidikan", slug="analisis-data-pendidikan", description="Riset analisis data pendidikan", status=Project.Status.ACTIVE, max_members=3)
+        ProjectMember.objects.create(project=project, user=owner, role=ProjectMember.Role.OWNER)
+        ProjectSkillRequirement.objects.create(project=project, skill=self.python)
+        ProjectSkillRequirement.objects.create(project=project, skill=self.design)
+        owner.user_skills.create(skill=self.python, proficiency=UserSkill.Proficiency.ADVANCED)
+        self.user.user_skills.create(skill=self.design, proficiency=UserSkill.Proficiency.ADVANCED)
+        result = project_recommendations(self.user)
+        self.assertTrue(result["available"])
+        self.assertEqual(result["items"][0]["project"], project)
+        self.assertEqual(result["items"][0]["team_missing"], ["UI Design"])
+        self.assertEqual(result["items"][0]["contributes"], ["UI Design"])
+
+    def test_team_fit_changes_when_a_candidate_supplies_missing_required_skill(self):
+        owner = User.objects.create_user(username="team-owner", email="team-owner@example.test", password="pass")
+        project = Project.objects.create(owner=owner, title="Riset", slug="riset", max_members=4)
+        ProjectMember.objects.create(project=project, user=owner, role=ProjectMember.Role.OWNER)
+        ProjectSkillRequirement.objects.create(project=project, skill=self.python)
+        ProjectSkillRequirement.objects.create(project=project, skill=self.design)
+        before = project_match(self.user, project)
+        self.user.user_skills.create(skill=self.design, proficiency=UserSkill.Proficiency.EXPERT)
+        after = project_match(self.user, project)
+        self.assertGreater(after["team_score_pct"], before["team_score_pct"])
+        self.assertEqual(after["team_coverage_after_pct"], 100.0, after)
 
 
 class TeamMatchingTests(TestCase):
@@ -140,12 +177,16 @@ class ClusteringTests(TestCase):
 
         result = build_student_clusters(minimum_users=6)
         self.assertEqual(result["status"], "succeeded")
-        self.assertGreaterEqual(result["n_clusters"], 2)
+        self.assertEqual(result["n_clusters"], 3)
         self.assertGreaterEqual(result["silhouette_score"], -1)
+        self.assertLessEqual(result["n_clusters"], 3)
         self.assertEqual(sum(item["members"] for item in result["clusters"]), 6)
         self.assertEqual(len(result["scatter_points"]), 6)
         self.assertEqual(result["users"], 6)
-        self.assertEqual(len(ModelRun.objects.get().metrics["scatter_points"]), 6)
+        model_run = ModelRun.objects.get()
+        self.assertEqual(len(model_run.metrics["scatter_points"]), 6)
+        self.assertEqual(model_run.parameters["max_clusters"], 3)
+        self.assertTrue(all(candidate["k"] <= 3 for candidate in result["candidate_scores"]))
         self.assertEqual(ModelRun.objects.count(), 1)
 
 

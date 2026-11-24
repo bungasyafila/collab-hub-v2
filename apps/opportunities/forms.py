@@ -15,8 +15,8 @@ class OpportunityForm(forms.ModelForm):
 
     class Meta:
         model = Opportunity
-        fields = ["title", "category", "organization", "location", "summary", "description", "eligibility", "deadline", "source_name", "source_url", "status"]
-        widgets = {"description": forms.Textarea(attrs={"rows": 6}), "deadline": forms.DateInput(attrs={"type": "date"})}
+        fields = ["title", "category", "organization", "location", "summary", "description", "eligibility", "benefits", "funding_amount", "deadline", "source_name", "source_url", "status"]
+        widgets = {"description": forms.Textarea(attrs={"rows": 6}), "benefits": forms.Textarea(attrs={"rows": 3}), "deadline": forms.DateInput(attrs={"type": "date"})}
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)

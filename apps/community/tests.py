@@ -12,6 +12,39 @@ class CommunityFlowTests(TestCase):
         self.member = User.objects.create_user(username="member", email="member@example.test", password="safe-pass-123")
         self.post = Post.objects.create(author=self.author, content="Mencari rekan untuk riset.")
 
+    def test_community_shows_trending_skills_from_profile_and_project_data(self):
+        from apps.projects.models import Project, ProjectSkillRequirement
+        from apps.skills.models import Skill
+        skill = Skill.objects.create(name="Python")
+        self.member.user_skills.create(skill=skill)
+        project = Project.objects.create(owner=self.author, title="Analisis", slug="analisis", status=Project.Status.ACTIVE)
+        ProjectSkillRequirement.objects.create(project=project, skill=skill)
+        response = self.client.get(reverse("community-feed"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Komunitas Kampus")
+        self.assertContains(response, "Diskusi Terbaru")
+        self.assertContains(response, "Trending Skills")
+        self.assertNotContains(response, "Kolokium")
+        self.assertEqual(response.context["trending_skills"]["common"][0]["supply"], 1)
+        self.assertEqual(response.context["trending_skills"]["demanded"][0]["project_demand"], 1)
+        self.assertEqual(response.context["trending_chart_data"]["demanded"][0], {"skill": "Python", "skill_id": skill.pk, "value": 1})
+        self.assertContains(response, 'id="trending-demand-chart"')
+        self.assertContains(response, "Belum ada skill yang kekurangan pasokan")
+
+    def test_skill_gap_chart_data_compares_project_demand_with_user_supply(self):
+        from apps.projects.models import Project, ProjectSkillRequirement
+        from apps.skills.models import Skill
+        skill = Skill.objects.create(name="Machine Learning")
+        self.member.user_skills.create(skill=skill)
+        for index in range(3):
+            project = Project.objects.create(owner=self.author, title=f"Model {index}", slug=f"model-{index}", status=Project.Status.ACTIVE)
+            ProjectSkillRequirement.objects.create(project=project, skill=skill)
+
+        response = self.client.get(reverse("community-feed"))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context["trending_chart_data"]["gaps"], [{"skill": "Machine Learning", "skill_id": skill.pk, "demand": 3, "supply": 1, "gap": 2}])
+        self.assertContains(response, 'id="trending-gap-chart"')
+
     def test_member_can_comment_and_author_receives_notification(self):
         self.client.force_login(self.member)
         response = self.client.post(reverse("comment-create", args=[self.post.pk]), {"content": "Saya tertarik."})

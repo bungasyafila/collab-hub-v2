@@ -1,5 +1,5 @@
 import csv
-from datetime import date
+from io import BytesIO
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
@@ -7,9 +7,7 @@ from django.db import transaction
 from django.http import HttpResponse, HttpResponseForbidden
 from django.shortcuts import get_object_or_404, redirect, render
 
-from apps.opportunities.models import OpportunitySkillRequirement
-from apps.projects.models import ProjectSkillRequirement
-from apps.skills.models import Skill, UserSkill
+from .exports import build_quality_workbook, build_user_data_workbook, skill_export_rows
 from .forms import CSVImportForm
 from .models import ImportBatch, PipelineRun
 from .services import import_staged_rows, parse_csv_upload, run_quality_pipeline
@@ -89,16 +87,38 @@ def run_pipeline(request):
 def export_skills(request):
     if not _superuser_only(request):
         return HttpResponseForbidden("Ekspor data hanya tersedia bagi administrator.")
-    rows = []
-    for skill in Skill.objects.order_by("name"):
-        supply = UserSkill.objects.filter(skill=skill).count()
-        opportunity_demand = OpportunitySkillRequirement.objects.filter(skill=skill, opportunity__status="open").count()
-        project_demand = ProjectSkillRequirement.objects.filter(skill=skill, project__status__in=["planning", "active"]).count()
-        rows.append((skill.name, supply, opportunity_demand, project_demand, opportunity_demand + project_demand))
     response = HttpResponse(content_type="text/csv; charset=utf-8")
     response["Content-Disposition"] = 'attachment; filename="collabhub-skill-analytics.csv"'
     response.write("\ufeff")
     writer = csv.writer(response)
     writer.writerow(["skill", "profile_supply", "opportunity_demand", "project_demand", "total_demand"])
-    writer.writerows(rows)
+    writer.writerows(skill_export_rows())
+    return response
+
+
+@login_required
+def export_quality_excel(request):
+    if not _superuser_only(request):
+        return HttpResponseForbidden("Ekspor data hanya tersedia bagi administrator.")
+    output = BytesIO()
+    build_quality_workbook().save(output)
+    response = HttpResponse(
+        output.getvalue(),
+        content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    )
+    response["Content-Disposition"] = 'attachment; filename="collabhub-kualitas-data.xlsx"'
+    return response
+
+
+@login_required
+def export_user_data_excel(request):
+    if not _superuser_only(request):
+        return HttpResponseForbidden("Ekspor data pengguna hanya tersedia bagi administrator.")
+    output = BytesIO()
+    build_user_data_workbook().save(output)
+    response = HttpResponse(
+        output.getvalue(),
+        content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    )
+    response["Content-Disposition"] = 'attachment; filename="collabhub-data-pengguna.xlsx"'
     return response

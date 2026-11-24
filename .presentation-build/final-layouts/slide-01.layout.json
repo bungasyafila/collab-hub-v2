@@ -1,0 +1,1087 @@
+{
+  "schema": "openai.presentation.layout/v5",
+  "unit": "px",
+  "slide": {
+    "id": "sl/y90nupkv",
+    "index": 0,
+    "layout": {
+      "id": "ly/ux4ruhcv",
+      "name": "TITLE"
+    },
+    "masterLayoutId": "ly/atofqts7",
+    "backgroundColor": "rgba(255,255,255,1)",
+    "position": {
+      "left": 0,
+      "top": 0,
+      "width": 1280,
+      "height": 720
+    }
+  },
+  "inheritedLayers": [
+    {
+      "scope": "layout",
+      "id": "ly/ux4ruhcv",
+      "name": "TITLE",
+      "type": "title",
+      "parentLayoutId": "ly/atofqts7",
+      "backgroundColor": "lt1",
+      "elements": [
+        {
+          "order": 1,
+          "kind": "shape",
+          "scope": "layout",
+          "id": "sh/pcfypoji",
+          "editable": false,
+          "name": "Google Shape;16;p30",
+          "position": {
+            "left": 21.13,
+            "top": 130.88,
+            "width": 794.41,
+            "height": 250.67
+          },
+          "geometry": "rect",
+          "lineWidth": 0,
+          "style": {
+            "anchor": 3,
+            "verticalAlignment": "bottom",
+            "wrap": "square",
+            "autoFit": "shrinkText",
+            "insets": {
+              "top": 4.8,
+              "right": 9.6,
+              "bottom": 4.8,
+              "left": 9.6
+            },
+            "useParagraphSpacing": true
+          }
+        },
+        {
+          "order": 2,
+          "kind": "shape",
+          "scope": "layout",
+          "id": "sh/or6hgjix",
+          "editable": false,
+          "name": "Google Shape;17;p30",
+          "position": {
+            "left": 21.13,
+            "top": 449.24,
+            "width": 794.41,
+            "height": 114.67
+          },
+          "geometry": "rect",
+          "lineWidth": 0,
+          "style": {
+            "anchor": 1,
+            "verticalAlignment": "top",
+            "wrap": "square",
+            "autoFit": "shrinkText",
+            "insets": {
+              "top": 4.8,
+              "right": 9.6,
+              "bottom": 4.8,
+              "left": 9.6
+            },
+            "useParagraphSpacing": true
+          }
+        },
+        {
+          "order": 3,
+          "kind": "shape",
+          "scope": "layout",
+          "id": "sh/bexgre18",
+          "editable": false,
+          "name": "Google Shape;18;p30",
+          "position": {
+            "left": 88,
+            "top": 667.33,
+            "width": 288,
+            "height": 38.33
+          },
+          "geometry": "rect",
+          "lineWidth": 0,
+          "style": {
+            "anchor": 2,
+            "verticalAlignment": "middle",
+            "wrap": "square",
+            "autoFit": "none",
+            "insets": {
+              "top": 4.8,
+              "right": 9.6,
+              "bottom": 4.8,
+              "left": 9.6
+            },
+            "useParagraphSpacing": true
+          }
+        },
+        {
+          "order": 4,
+          "kind": "shape",
+          "scope": "layout",
+          "id": "sh/adozi903",
+          "editable": false,
+          "name": "Google Shape;19;p30",
+          "position": {
+            "left": 424,
+            "top": 667.33,
+            "width": 432,
+            "height": 38.33
+          },
+          "geometry": "rect",
+          "lineWidth": 0,
+          "style": {
+            "anchor": 2,
+            "verticalAlignment": "middle",
+            "wrap": "square",
+            "autoFit": "none",
+            "insets": {
+              "top": 4.8,
+              "right": 9.6,
+              "bottom": 4.8,
+              "left": 9.6
+            },
+            "useParagraphSpacing": true
+          }
+        },
+        {
+          "order": 5,
+          "kind": "textbox",
+          "scope": "layout",
+          "id": "sh/m98jqdkb",
+          "editable": false,
+          "name": "Google Shape;20;p30",
+          "position": {
+            "left": 712,
+            "top": 678.75,
+            "width": 288,
+            "height": 38.33
+          },
+          "geometry": "rect",
+          "lineWidth": 0,
+          "text": "1",
+          "style": {
+            "anchor": 2,
+            "alignment": "right",
+            "verticalAlignment": "middle",
+            "wrap": "square",
+            "autoFit": "none",
+            "insets": {
+              "top": 4.8,
+              "right": 9.6,
+              "bottom": 4.8,
+              "left": 9.6
+            },
+            "useParagraphSpacing": true
+          },
+          "paragraphs": [
+            {
+              "index": 1,
+              "text": "1",
+              "style": {
+                "alignment": "right"
+              },
+              "runs": [
+                {
+                  "index": 1,
+                  "text": "1",
+                  "anchor": 2,
+                  "alignment": "right",
+                  "verticalAlignment": "middle",
+                  "wrap": "square",
+                  "autoFit": "none",
+                  "insets": {
+                    "top": 4.8,
+                    "right": 9.6,
+                    "bottom": 4.8,
+                    "left": 9.6
+                  },
+                  "useParagraphSpacing": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "order": 6,
+          "kind": "image",
+          "scope": "layout",
+          "id": "im/ul8velor",
+          "editable": false,
+          "name": "Google Shape;21;p30",
+          "position": {
+            "left": 0,
+            "top": 22.08,
+            "width": 1280.55,
+            "height": 637.76
+          },
+          "contentType": "image/png",
+          "crop": {
+            "left": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "asset": {
+            "contentType": "image/png",
+            "byteLength": 625401
+          },
+          "fillImage": {
+            "contentType": "image/png",
+            "byteLength": 625401
+          }
+        },
+        {
+          "order": 7,
+          "kind": "shape",
+          "scope": "layout",
+          "id": "sh/8ba1sn21",
+          "editable": false,
+          "name": "Google Shape;22;p30",
+          "position": {
+            "left": 0,
+            "top": 0,
+            "width": 1280,
+            "height": 22.08
+          },
+          "geometry": "rect",
+          "fillColor": "#1F3864",
+          "lineWidth": 0,
+          "style": {
+            "anchor": 2,
+            "verticalAlignment": "middle",
+            "wrap": "square",
+            "autoFit": "none",
+            "insets": {
+              "top": 4.8,
+              "right": 9.6,
+              "bottom": 4.8,
+              "left": 9.6
+            },
+            "useParagraphSpacing": true
+          }
+        },
+        {
+          "order": 8,
+          "kind": "image",
+          "scope": "layout",
+          "id": "im/wnadgv6h",
+          "editable": false,
+          "name": "Google Shape;23;p30",
+          "position": {
+            "left": 10.42,
+            "top": 35.57,
+            "width": 55.93,
+            "height": 55.93
+          },
+          "contentType": "image/png",
+          "crop": {
+            "left": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "asset": {
+            "contentType": "image/png",
+            "byteLength": 77315
+          },
+          "fillImage": {
+            "contentType": "image/png",
+            "byteLength": 77315
+          }
+        },
+        {
+          "order": 9,
+          "kind": "image",
+          "scope": "layout",
+          "id": "im/nihcj650",
+          "editable": false,
+          "name": "Google Shape;24;p30",
+          "position": {
+            "left": 1111.6,
+            "top": 30.24,
+            "width": 164.16,
+            "height": 59.93
+          },
+          "contentType": "image/png",
+          "crop": {
+            "left": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "asset": {
+            "contentType": "image/png",
+            "byteLength": 78189
+          },
+          "fillImage": {
+            "contentType": "image/png",
+            "byteLength": 78189
+          }
+        },
+        {
+          "order": 10,
+          "kind": "image",
+          "scope": "layout",
+          "id": "im/mh8valof",
+          "editable": false,
+          "name": "Google Shape;25;p30",
+          "position": {
+            "left": 1051.17,
+            "top": 31.85,
+            "width": 60.43,
+            "height": 58.24
+          },
+          "contentType": "image/png",
+          "crop": {
+            "left": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "asset": {
+            "contentType": "image/png",
+            "byteLength": 221685
+          },
+          "fillImage": {
+            "contentType": "image/png",
+            "byteLength": 221685
+          }
+        },
+        {
+          "order": 11,
+          "kind": "image",
+          "scope": "layout",
+          "id": "im/9kzelgn6",
+          "editable": false,
+          "name": "Google Shape;26;p30",
+          "position": {
+            "left": 66.35,
+            "top": 30.24,
+            "width": 258.68,
+            "height": 68.92
+          },
+          "contentType": "image/png",
+          "crop": {
+            "left": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "asset": {
+            "contentType": "image/png",
+            "byteLength": 35564
+          },
+          "fillImage": {
+            "contentType": "image/png",
+            "byteLength": 35564
+          }
+        },
+        {
+          "order": 12,
+          "kind": "shape",
+          "scope": "layout",
+          "id": "sh/l8zih83q",
+          "editable": false,
+          "name": "Google Shape;27;p30",
+          "position": {
+            "left": 0,
+            "top": 661.39,
+            "width": 1032,
+            "height": 59.57
+          },
+          "geometry": "rect",
+          "fillColor": "#1F3864",
+          "lineWidth": 0,
+          "style": {
+            "anchor": 2,
+            "verticalAlignment": "middle",
+            "wrap": "square",
+            "autoFit": "none",
+            "insets": {
+              "top": 4.8,
+              "right": 9.6,
+              "bottom": 4.8,
+              "left": 9.6
+            },
+            "useParagraphSpacing": true
+          }
+        },
+        {
+          "order": 13,
+          "kind": "textbox",
+          "scope": "layout",
+          "id": "sh/ihsjyxkj",
+          "editable": false,
+          "name": "Google Shape;28;p30",
+          "position": {
+            "left": 9.75,
+            "top": 663.71,
+            "width": 584.06,
+            "height": 54.93
+          },
+          "geometry": "rect",
+          "lineWidth": 0,
+          "text": "Building Up Noble Future",
+          "style": {
+            "anchor": 1,
+            "fontSize": 37.33,
+            "typeface": "Courgette",
+            "color": "#E7E6E6",
+            "bold": true,
+            "italic": true,
+            "alignment": "center",
+            "verticalAlignment": "top",
+            "textTransform": "none",
+            "wrap": "square",
+            "autoFit": "resizeShapeToFitText",
+            "insets": {
+              "top": 4.8,
+              "right": 9.6,
+              "bottom": 4.8,
+              "left": 9.6
+            },
+            "useParagraphSpacing": true
+          },
+          "paragraphs": [
+            {
+              "index": 1,
+              "text": "Building Up Noble Future",
+              "lineSpacingPercent": 100000,
+              "style": {
+                "alignment": "center"
+              },
+              "runs": [
+                {
+                  "index": 1,
+                  "text": "Building Up Noble Future",
+                  "anchor": 1,
+                  "fontSize": 37.33,
+                  "typeface": "Courgette",
+                  "color": "#E7E6E6",
+                  "bold": true,
+                  "italic": true,
+                  "alignment": "center",
+                  "verticalAlignment": "top",
+                  "textTransform": "none",
+                  "wrap": "square",
+                  "autoFit": "resizeShapeToFitText",
+                  "insets": {
+                    "top": 4.8,
+                    "right": 9.6,
+                    "bottom": 4.8,
+                    "left": 9.6
+                  },
+                  "useParagraphSpacing": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "order": 14,
+          "kind": "textbox",
+          "scope": "layout",
+          "id": "sh/32lkr2lo",
+          "editable": false,
+          "name": "Google Shape;29;p30",
+          "position": {
+            "left": 1080,
+            "top": 671.79,
+            "width": 190.25,
+            "height": 38.78
+          },
+          "geometry": "rect",
+          "lineWidth": 0,
+          "text": "statistika.ub.ac.id",
+          "style": {
+            "anchor": 1,
+            "fontSize": 24,
+            "typeface": "Calibri",
+            "color": "#093751",
+            "bold": false,
+            "italic": false,
+            "alignment": "left",
+            "verticalAlignment": "top",
+            "textTransform": "none",
+            "wrap": "square",
+            "autoFit": "resizeShapeToFitText",
+            "insets": {
+              "top": 4.8,
+              "right": 9.6,
+              "bottom": 4.8,
+              "left": 9.6
+            },
+            "useParagraphSpacing": true
+          },
+          "paragraphs": [
+            {
+              "index": 1,
+              "text": "statistika.ub.ac.id",
+              "lineSpacingPercent": 100000,
+              "style": {
+                "alignment": "left"
+              },
+              "runs": [
+                {
+                  "index": 1,
+                  "text": "statistika.ub.ac.id",
+                  "anchor": 1,
+                  "fontSize": 24,
+                  "typeface": "Calibri",
+                  "color": "#093751",
+                  "bold": false,
+                  "italic": false,
+                  "alignment": "left",
+                  "verticalAlignment": "top",
+                  "textTransform": "none",
+                  "wrap": "square",
+                  "autoFit": "resizeShapeToFitText",
+                  "insets": {
+                    "top": 4.8,
+                    "right": 9.6,
+                    "bottom": 4.8,
+                    "left": 9.6
+                  },
+                  "useParagraphSpacing": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "order": 15,
+          "kind": "image",
+          "scope": "layout",
+          "id": "im/ozmtg7m1",
+          "editable": false,
+          "name": "Google Shape;30;p30",
+          "position": {
+            "left": 1051.17,
+            "top": 673.17,
+            "width": 36.01,
+            "height": 36.01
+          },
+          "contentType": "image/png",
+          "crop": {
+            "left": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "asset": {
+            "contentType": "image/png",
+            "byteLength": 3091
+          },
+          "fillImage": {
+            "contentType": "image/png",
+            "byteLength": 3091
+          }
+        }
+      ]
+    },
+    {
+      "scope": "master",
+      "id": "ly/atofqts7",
+      "type": "master",
+      "backgroundImage": {
+        "contentType": "image/png",
+        "byteLength": 82637
+      },
+      "elements": [
+        {
+          "order": 1,
+          "kind": "shape",
+          "scope": "master",
+          "id": "sh/v6lcrixk",
+          "editable": false,
+          "name": "Google Shape;10;p29",
+          "position": {
+            "left": 88,
+            "top": 38.33,
+            "width": 1104,
+            "height": 139.17
+          },
+          "geometry": "rect",
+          "lineWidth": 0,
+          "style": {
+            "anchor": 2,
+            "verticalAlignment": "middle",
+            "wrap": "square",
+            "autoFit": "shrinkText",
+            "insets": {
+              "top": 4.8,
+              "right": 9.6,
+              "bottom": 4.8,
+              "left": 9.6
+            },
+            "useParagraphSpacing": true
+          }
+        },
+        {
+          "order": 2,
+          "kind": "shape",
+          "scope": "master",
+          "id": "sh/u5svidgz",
+          "editable": false,
+          "name": "Google Shape;11;p29",
+          "position": {
+            "left": 88,
+            "top": 191.67,
+            "width": 1104,
+            "height": 456.83
+          },
+          "geometry": "rect",
+          "lineWidth": 0,
+          "style": {
+            "anchor": 1,
+            "verticalAlignment": "top",
+            "wrap": "square",
+            "autoFit": "shrinkText",
+            "insets": {
+              "top": 4.8,
+              "right": 9.6,
+              "bottom": 4.8,
+              "left": 9.6
+            },
+            "useParagraphSpacing": true
+          }
+        },
+        {
+          "order": 3,
+          "kind": "shape",
+          "scope": "master",
+          "id": "sh/h83ut8fq",
+          "editable": false,
+          "name": "Google Shape;12;p29",
+          "position": {
+            "left": 88,
+            "top": 667.33,
+            "width": 288,
+            "height": 38.33
+          },
+          "geometry": "rect",
+          "lineWidth": 0,
+          "style": {
+            "anchor": 2,
+            "verticalAlignment": "middle",
+            "wrap": "square",
+            "autoFit": "none",
+            "insets": {
+              "top": 4.8,
+              "right": 9.6,
+              "bottom": 4.8,
+              "left": 9.6
+            },
+            "useParagraphSpacing": true
+          }
+        },
+        {
+          "order": 4,
+          "kind": "shape",
+          "scope": "master",
+          "id": "sh/w7udkny5",
+          "editable": false,
+          "name": "Google Shape;13;p29",
+          "position": {
+            "left": 424,
+            "top": 667.33,
+            "width": 432,
+            "height": 38.33
+          },
+          "geometry": "rect",
+          "lineWidth": 0,
+          "style": {
+            "anchor": 2,
+            "verticalAlignment": "middle",
+            "wrap": "square",
+            "autoFit": "none",
+            "insets": {
+              "top": 4.8,
+              "right": 9.6,
+              "bottom": 4.8,
+              "left": 9.6
+            },
+            "useParagraphSpacing": true
+          }
+        },
+        {
+          "order": 5,
+          "kind": "textbox",
+          "scope": "master",
+          "id": "sh/7i1cnyxo",
+          "editable": false,
+          "name": "Google Shape;14;p29",
+          "position": {
+            "left": 904,
+            "top": 667.33,
+            "width": 288,
+            "height": 38.33
+          },
+          "geometry": "rect",
+          "lineWidth": 0,
+          "text": "1",
+          "style": {
+            "anchor": 2,
+            "alignment": "right",
+            "verticalAlignment": "middle",
+            "wrap": "square",
+            "autoFit": "none",
+            "insets": {
+              "top": 4.8,
+              "right": 9.6,
+              "bottom": 4.8,
+              "left": 9.6
+            },
+            "useParagraphSpacing": true
+          },
+          "paragraphs": [
+            {
+              "index": 1,
+              "text": "1",
+              "style": {
+                "alignment": "right"
+              },
+              "runs": [
+                {
+                  "index": 1,
+                  "text": "1",
+                  "anchor": 2,
+                  "alignment": "right",
+                  "verticalAlignment": "middle",
+                  "wrap": "square",
+                  "autoFit": "none",
+                  "insets": {
+                    "top": 4.8,
+                    "right": 9.6,
+                    "bottom": 4.8,
+                    "left": 9.6
+                  },
+                  "useParagraphSpacing": true
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "elements": [
+    {
+      "order": 1,
+      "kind": "textbox",
+      "scope": "slide",
+      "id": "sh/m90f2hwn",
+      "editable": true,
+      "name": "Google Shape;108;p1",
+      "position": {
+        "left": 106.67,
+        "top": 113.39,
+        "width": 714.67,
+        "height": 192.91
+      },
+      "geometry": "rect",
+      "lineWidth": 0,
+      "text": "COLLAB HUB V2",
+      "style": {
+        "anchor": 3,
+        "fontSize": 88,
+        "typeface": "Calibri",
+        "color": "#000000",
+        "bold": true,
+        "italic": false,
+        "alignment": "center",
+        "verticalAlignment": "bottom",
+        "textTransform": "none",
+        "wrap": "square",
+        "autoFit": "none",
+        "insets": {
+          "top": 4.8,
+          "right": 9.6,
+          "bottom": 4.8,
+          "left": 9.6
+        },
+        "useParagraphSpacing": true
+      },
+      "paragraphs": [
+        {
+          "index": 1,
+          "text": "COLLAB HUB V2",
+          "lineSpacingPercent": 90000,
+          "style": {
+            "alignment": "center"
+          },
+          "runs": [
+            {
+              "index": 1,
+              "text": "COLLAB HUB V2",
+              "anchor": 3,
+              "fontSize": 88,
+              "typeface": "Calibri",
+              "bold": true,
+              "alignment": "center",
+              "verticalAlignment": "bottom",
+              "wrap": "square",
+              "autoFit": "none",
+              "insets": {
+                "top": 4.8,
+                "right": 9.6,
+                "bottom": 4.8,
+                "left": 9.6
+              },
+              "useParagraphSpacing": true
+            }
+          ],
+          "bulletCharacter": ""
+        }
+      ]
+    },
+    {
+      "order": 2,
+      "kind": "textbox",
+      "scope": "slide",
+      "id": "sh/na9gvmd8",
+      "editable": true,
+      "name": "Google Shape;109;p1",
+      "position": {
+        "left": 106.67,
+        "top": 586.1,
+        "width": 714.67,
+        "height": 80.38
+      },
+      "geometry": "rect",
+      "lineWidth": 0,
+      "text": "Progress Project\nUniversitas Brawijaya",
+      "style": {
+        "anchor": 1,
+        "fontSize": 21.33,
+        "typeface": "Calibri",
+        "color": "#ED7D31",
+        "bold": true,
+        "italic": false,
+        "alignment": "center",
+        "verticalAlignment": "top",
+        "textTransform": "none",
+        "wrap": "square",
+        "autoFit": "none",
+        "insets": {
+          "top": 4.8,
+          "right": 9.6,
+          "bottom": 4.8,
+          "left": 9.6
+        },
+        "useParagraphSpacing": true
+      },
+      "paragraphs": [
+        {
+          "index": 1,
+          "text": "Progress Project",
+          "lineSpacingPercent": 120000,
+          "style": {
+            "alignment": "center"
+          },
+          "runs": [
+            {
+              "index": 1,
+              "text": "Progress Project",
+              "anchor": 1,
+              "fontSize": 21.33,
+              "typeface": "Calibri",
+              "color": "#ED7D31",
+              "bold": true,
+              "italic": false,
+              "alignment": "center",
+              "verticalAlignment": "top",
+              "textTransform": "none",
+              "wrap": "square",
+              "autoFit": "none",
+              "insets": {
+                "top": 4.8,
+                "right": 9.6,
+                "bottom": 4.8,
+                "left": 9.6
+              },
+              "useParagraphSpacing": true
+            }
+          ],
+          "bulletCharacter": ""
+        },
+        {
+          "index": 2,
+          "text": "Universitas Brawijaya",
+          "lineSpacingPercent": 120000,
+          "style": {
+            "alignment": "center"
+          },
+          "runs": [
+            {
+              "index": 1,
+              "text": "Universitas Brawijaya",
+              "anchor": 1,
+              "fontSize": 21.33,
+              "typeface": "Calibri",
+              "color": "#ED7D31",
+              "bold": true,
+              "italic": false,
+              "alignment": "center",
+              "verticalAlignment": "top",
+              "textTransform": "none",
+              "wrap": "square",
+              "autoFit": "none",
+              "insets": {
+                "top": 4.8,
+                "right": 9.6,
+                "bottom": 4.8,
+                "left": 9.6
+              },
+              "useParagraphSpacing": true
+            }
+          ],
+          "bulletCharacter": ""
+        }
+      ]
+    },
+    {
+      "order": 3,
+      "kind": "textbox",
+      "scope": "slide",
+      "id": "sh/pgzax4jm",
+      "editable": true,
+      "name": "Google Shape;110;p1",
+      "position": {
+        "left": 240.77,
+        "top": 472.62,
+        "width": 446.45,
+        "height": 35.2
+      },
+      "geometry": "rect",
+      "lineWidth": 0,
+      "text": "Snapshot repository: 24 November 2026",
+      "style": {
+        "anchor": 1,
+        "fontSize": 21.33,
+        "typeface": "Calibri",
+        "color": "#000000",
+        "bold": true,
+        "italic": false,
+        "alignment": "center",
+        "verticalAlignment": "top",
+        "textTransform": "none",
+        "wrap": "square",
+        "autoFit": "resizeShapeToFitText",
+        "insets": {
+          "top": 4.8,
+          "right": 9.6,
+          "bottom": 4.8,
+          "left": 9.6
+        },
+        "useParagraphSpacing": true
+      },
+      "paragraphs": [
+        {
+          "index": 1,
+          "text": "Snapshot repository: 24 November 2026",
+          "lineSpacingPercent": 100000,
+          "style": {
+            "alignment": "center"
+          },
+          "runs": [
+            {
+              "index": 1,
+              "text": "Snapshot repository: 24 November 2026",
+              "anchor": 1,
+              "fontSize": 21.33,
+              "typeface": "Calibri",
+              "color": "#000000",
+              "bold": true,
+              "italic": false,
+              "alignment": "center",
+              "verticalAlignment": "top",
+              "textTransform": "none",
+              "wrap": "square",
+              "autoFit": "resizeShapeToFitText",
+              "insets": {
+                "top": 4.8,
+                "right": 9.6,
+                "bottom": 4.8,
+                "left": 9.6
+              },
+              "useParagraphSpacing": true
+            }
+          ],
+          "bulletCharacter": ""
+        }
+      ]
+    },
+    {
+      "order": 4,
+      "kind": "textbox",
+      "scope": "slide",
+      "id": "sh/ofqtoj2h",
+      "editable": true,
+      "name": "Google Shape;111;p1",
+      "position": {
+        "left": 195.81,
+        "top": 333.27,
+        "width": 536.38,
+        "height": 113.1
+      },
+      "geometry": "rect",
+      "lineWidth": 0,
+      "text": "Connect Skills, Opportunities, and Academic Collaboration",
+      "style": {
+        "anchor": 2,
+        "fontSize": 32,
+        "typeface": "Calibri",
+        "color": "#4472C4",
+        "bold": true,
+        "italic": false,
+        "alignment": "center",
+        "verticalAlignment": "middle",
+        "textTransform": "none",
+        "wrap": "square",
+        "autoFit": "none",
+        "insets": {
+          "top": 4.8,
+          "right": 9.6,
+          "bottom": 4.8,
+          "left": 9.6
+        },
+        "useParagraphSpacing": true
+      },
+      "paragraphs": [
+        {
+          "index": 1,
+          "text": "Connect Skills, Opportunities, and Academic Collaboration",
+          "lineSpacingPercent": 100000,
+          "style": {
+            "alignment": "center"
+          },
+          "runs": [
+            {
+              "index": 1,
+              "text": "Connect Skills, Opportunities, and Academic Collaboration",
+              "anchor": 2,
+              "fontSize": 32,
+              "typeface": "Calibri",
+              "color": "#4472C4",
+              "bold": true,
+              "italic": false,
+              "alignment": "center",
+              "verticalAlignment": "middle",
+              "textTransform": "none",
+              "wrap": "square",
+              "autoFit": "none",
+              "insets": {
+                "top": 4.8,
+                "right": 9.6,
+                "bottom": 4.8,
+                "left": 9.6
+              },
+              "useParagraphSpacing": true
+            }
+          ],
+          "bulletCharacter": ""
+        }
+      ]
+    }
+  ]
+}

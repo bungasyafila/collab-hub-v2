@@ -27,6 +27,9 @@
   </h3>
 
   <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:16px; margin-bottom:16px;">
+    <div style="padding:14px; background-color:var(--surface-subtle); border-radius:var(--radius-md); border:1px solid var(--border-subtle);"><span style="font-size:12px;font-weight:600;color:var(--text-subtle);text-transform:uppercase;">Anggota Aktif</span><div style="font-size:24px;font-weight:800;margin-top:4px;">{{ result.member_count|default:project.memberships.count }}</div></div>
+    <div style="padding:14px; background-color:var(--surface-subtle); border-radius:var(--radius-md); border:1px solid var(--border-subtle);"><span style="font-size:12px;font-weight:600;color:var(--text-subtle);text-transform:uppercase;">Permintaan Menunggu</span><div style="font-size:24px;font-weight:800;margin-top:4px;">{{ result.pending_count|default:0 }}</div></div>
+    {% if project.max_members %}<div style="padding:14px; background-color:var(--surface-subtle); border-radius:var(--radius-md); border:1px solid var(--border-subtle);"><span style="font-size:12px;font-weight:600;color:var(--text-subtle);text-transform:uppercase;">Slot Tersedia</span><div style="font-size:24px;font-weight:800;margin-top:4px;">{{ result.vacancies }}</div></div>{% endif %}
     <div style="padding:14px; background-color:var(--surface-subtle); border-radius:var(--radius-md); border:1px solid var(--border-subtle);">
       <span style="font-size:12px; font-weight:600; color:var(--text-subtle); text-transform:uppercase;">Cakupan Saat Ini</span>
       <div style="font-size:24px; font-weight:800; color:var(--text-main); margin-top:4px;">{{ result.initial_coverage_pct }}%</div>

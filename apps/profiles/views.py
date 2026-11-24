@@ -4,6 +4,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 
 from apps.accounts.models import User
 from apps.skills.models import Skill, UserSkill
+from data_science.recommendation import person_match
 from .forms import ProfileForm
 from .models import Profile
 from .models import PortfolioItem, Achievement
@@ -30,9 +31,9 @@ def public_profile(request, user_id):
 
 
 def people_search(request):
-    users = User.objects.select_related("profile").filter(profile__visibility=Profile.Visibility.PUBLIC)
+    users = User.objects.select_related("profile").prefetch_related("user_skills__skill").filter(profile__visibility=Profile.Visibility.PUBLIC)
     if request.user.is_authenticated:
-        users = User.objects.select_related("profile").filter(Q(profile__visibility__in=[Profile.Visibility.PUBLIC, Profile.Visibility.MEMBERS]) | Q(pk=request.user.pk))
+        users = User.objects.select_related("profile").prefetch_related("user_skills__skill").filter(Q(profile__visibility__in=[Profile.Visibility.PUBLIC, Profile.Visibility.MEMBERS]) | Q(pk=request.user.pk))
     query = request.GET.get("q", "").strip()
     role = request.GET.get("role", "")
     skill_id = request.GET.get("skill", "")
@@ -43,6 +44,10 @@ def people_search(request):
     if skill_id.isdigit():
         users = users.filter(user_skills__skill_id=int(skill_id))
     page = Paginator(users.distinct().order_by("first_name", "last_name", "username"), 18).get_page(request.GET.get("page"))
+    if request.user.is_authenticated:
+        for person in page.object_list:
+            person.matching = person_match(request.user, person)
+            person.match_score_pct = person.matching["score_pct"]
     return render(request, "profiles/people.html", {"page": page, "query": query, "role": role, "skill_id": skill_id, "roles": User.Role.choices, "skills": Skill.objects.order_by("name")})
 
 

@@ -58,11 +58,11 @@
         </a>
         <a class="nav-item{% if active_nav.projects %} active{% endif %}" data-nav="projects"{% if active_nav.projects %} aria-current="page"{% endif %} href="{% url 'project-list' %}">
           <span class="material-symbols-outlined" aria-hidden="true">science</span>
-          <span>Proyek Riset</span>
+          <span>Proyek & Kolaborasi</span>
         </a>
         <a class="nav-item{% if active_nav.opportunities %} active{% endif %}" data-nav="opportunities"{% if active_nav.opportunities %} aria-current="page"{% endif %} href="{% url 'opportunity-list' %}">
           <span class="material-symbols-outlined" aria-hidden="true">payments</span>
-          <span>Peluang & Hibah</span>
+          <span>Peluang Akademik</span>
         </a>
         <a class="nav-item{% if active_nav.community %} active{% endif %}" data-nav="community"{% if active_nav.community %} aria-current="page"{% endif %} href="{% url 'community-feed' %}">
           <span class="material-symbols-outlined" aria-hidden="true">forum</span>
@@ -128,11 +128,11 @@
       <nav class="public-links" aria-label="Navigasi publik">
         <a href="{% url 'home' %}#platform">Platform</a>
         <a href="{% url 'people-search' %}">Temukan rekan</a>
-        <a href="{% url 'opportunity-list' %}">Peluang</a>
+        <a href="{% url 'opportunity-list' %}">Peluang Akademik</a>
         <a href="{% url 'community-feed' %}">Komunitas</a>
       </nav>
       <div class="public-actions"><a class="public-login" href="{% url 'login' %}">Masuk</a><a class="public-join" href="{% url 'register' %}">Gabung sekarang <span aria-hidden="true">↗</span></a></div>
-      <details class="public-mobile-menu"><summary aria-label="Buka menu"><span></span><span></span><span></span></summary><nav aria-label="Navigasi publik mobile"><a href="{% url 'home' %}#platform">Platform</a><a href="{% url 'people-search' %}">Temukan rekan</a><a href="{% url 'opportunity-list' %}">Peluang</a><a href="{% url 'community-feed' %}">Komunitas</a><a href="{% url 'login' %}">Masuk</a><a href="{% url 'register' %}">Daftar</a></nav></details>
+      <details class="public-mobile-menu"><summary aria-label="Buka menu"><span></span><span></span><span></span></summary><nav aria-label="Navigasi publik mobile"><a href="{% url 'home' %}#platform">Platform</a><a href="{% url 'people-search' %}">Temukan rekan</a><a href="{% url 'opportunity-list' %}">Peluang Akademik</a><a href="{% url 'community-feed' %}">Komunitas</a><a href="{% url 'login' %}">Masuk</a><a href="{% url 'register' %}">Daftar</a></nav></details>
     </header>
     {% endif %}
 
@@ -202,7 +202,7 @@
       </a>
       <a class="mobile-tab-item{% if active_nav.projects %} active{% endif %}" href="{% url 'project-list' %}">
         <span class="material-symbols-outlined">science</span>
-        <span>Proyek</span>
+          <span>Proyek & Kolaborasi</span>
       </a>
       <a class="mobile-tab-item{% if active_nav.people %} active{% endif %}" href="{% url 'people-search' %}">
         <span class="material-symbols-outlined">group</span>
@@ -210,7 +210,7 @@
       </a>
       <a class="mobile-tab-item{% if active_nav.opportunities %} active{% endif %}" href="{% url 'opportunity-list' %}">
         <span class="material-symbols-outlined">payments</span>
-        <span>Peluang</span>
+          <span>Peluang Akademik</span>
       </a>
       <a class="mobile-tab-item{% if active_nav.community %} active{% endif %}" href="{% url 'community-feed' %}">
         <span class="material-symbols-outlined">forum</span>

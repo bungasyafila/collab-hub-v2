@@ -35,20 +35,19 @@ def build_student_clusters(actor=None, minimum_users=6):
         _record(actor, result, {}, {"features": len(feature_names), "eligible_profiles": len(frame), "distinct_vectors": distinct})
         return result
     scaled = StandardScaler().fit_transform(frame.to_numpy(dtype=float))
-    max_k = min(6, len(frame) - 1, distinct)
-    candidates = []
-    for k in range(2, max_k + 1):
+    max_k = min(3, len(frame) - 1, distinct)
+    selected = None
+    for k in range(max_k, 1, -1):
         model = KMeans(n_clusters=k, n_init=10, random_state=42)
         labels = model.fit_predict(scaled)
-        if len(set(labels)) < 2:
-            continue
-        score = float(silhouette_score(scaled, labels))
-        candidates.append((score, k, labels, model))
-    if not candidates:
+        if len(set(labels)) == k:
+            selected = (k, labels, model, float(silhouette_score(scaled, labels)))
+            break
+    if selected is None:
         result = {"status": "insufficient_data", "reason": "Tidak ditemukan pembagian cluster yang dapat dievaluasi.", "users": len(frame), "clusters": []}
         _record(actor, result, {}, {"features": len(feature_names), "eligible_profiles": len(frame), "distinct_vectors": distinct})
         return result
-    score, k, labels, model = max(candidates, key=lambda row: (row[0], -row[1]))
+    k, labels, model, score = selected
     coordinates = PCA(n_components=2, random_state=42).fit_transform(scaled) if scaled.shape[1] >= 2 else np.column_stack([scaled[:, 0], np.zeros(len(scaled))])
     scatter_points = [{"x": round(float(point[0]), 4), "y": round(float(point[1]), 4), "cluster": int(label)} for point, label in zip(coordinates, labels)]
     clusters = []
@@ -57,8 +56,8 @@ def build_student_clusters(actor=None, minimum_users=6):
         mean_skill = frame.iloc[member_indexes].mean(axis=0).sort_values(ascending=False)
         top_skills = [{"skill": name, "mean_proficiency": round(float(value), 3)} for name, value in mean_skill.items() if value > 0][:5]
         clusters.append({"cluster": cluster_id, "members": int(len(member_indexes)), "dominant_skills": top_skills})
-    result = {"status": "succeeded", "reason": "K-Means pada vektor skill proficiency yang diskalakan; cluster adalah segmentasi eksploratif, bukan label akademik.", "users": len(frame), "clusters": clusters, "n_clusters": k, "silhouette_score": round(score, 4), "candidate_scores": [{"k": candidate_k, "silhouette": round(candidate_score, 4)} for candidate_score, candidate_k, _, _ in candidates], "scatter_points": scatter_points}
-    _record(actor, result, {"n_clusters": k, "random_state": 42, "n_init": 10, "scaler": "StandardScaler"}, {"features": len(feature_names), "eligible_profiles": len(frame), "distinct_vectors": distinct, "skill_names": feature_names})
+    result = {"status": "succeeded", "reason": "K-Means dibatasi maksimal 3 cluster pada vektor skill proficiency yang diskalakan. Jika variasi profil tidak cukup, jumlah cluster aktual lebih kecil; hasil tetap segmentasi eksploratif, bukan label akademik.", "users": len(frame), "clusters": clusters, "n_clusters": k, "silhouette_score": round(score, 4), "candidate_scores": [{"k": k, "silhouette": round(score, 4)}], "scatter_points": scatter_points}
+    _record(actor, result, {"n_clusters": k, "max_clusters": 3, "random_state": 42, "n_init": 10, "scaler": "StandardScaler", "selection": "fixed maximum, reduced only if data cannot form 3 groups"}, {"features": len(feature_names), "eligible_profiles": len(frame), "distinct_vectors": distinct, "skill_names": feature_names})
     return result
 
 

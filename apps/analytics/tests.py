@@ -23,7 +23,7 @@ class AnalyticsDashboardTests(TestCase):
         self.client.force_login(self.admin)
         response = self.client.get(reverse("analytics-dashboard"))
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "Belum ada skill")
+        self.assertContains(response, "Belum ada data kebutuhan skill")
         self.assertContains(response, "feedback relevansi eksplisit")
 
     def test_dashboard_renders_charts_from_current_database_data(self):

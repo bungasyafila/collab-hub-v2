@@ -72,7 +72,7 @@
     <div class="card">
       <h3 style="font-size:16px; font-weight:700; margin-bottom:12px; display:flex; align-items:center; gap:8px;">
         <span class="material-symbols-outlined" style="color:var(--cobalt);">send</span>
-        <span>Ajukan Proposal / Lamaran</span>
+          <span>Ajukan kesempatan eksternal</span>
       </h3>
 
       {% if application and application.status != 'withdrawn' %}
@@ -86,7 +86,7 @@
           <div style="margin-top:16px;">
             <button class="btn btn-primary" type="submit" name="action" value="apply">
               <span class="material-symbols-outlined">send</span>
-              <span>Kirim Lamaran Kolaborasi</span>
+              <span>Kirim lamaran eksternal</span>
             </button>
           </div>
         </form>
@@ -142,6 +142,8 @@
             </a>
           </div>
         </div>
+        <div><span style="font-size:11px;font-weight:600;color:var(--text-subtle);text-transform:uppercase;">Benefit</span><div style="color:var(--text-muted);margin-top:2px;">{{ opportunity.benefits|default:"Belum tercantum pada data peluang."|linebreaksbr }}</div></div>
+        <div><span style="font-size:11px;font-weight:600;color:var(--text-subtle);text-transform:uppercase;">Informasi pendanaan</span><div style="color:var(--text-muted);margin-top:2px;">{{ opportunity.funding_amount|default:"Belum tercantum pada data peluang." }}</div></div>
       </div>
     </div>
 

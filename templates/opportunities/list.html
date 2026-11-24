@@ -1,16 +1,18 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block title %}Peluang & Hibah Riset Kampus · COLLAB HUB{% endblock %}
+{% block title %}Peluang Akademik · COLLAB HUB{% endblock %}
 
 {% block content %}
 <div class="page-header">
   <div class="page-header-copy">
-    <span class="eyebrow">KATALOG PENDANAAN & RISET</span>
-    <h1 class="page-title">Peluang & Hibah Kolaborasi</h1>
+    <span class="eyebrow">KESEMPATAN AKADEMIK EKSTERNAL</span>
+    <h1 class="page-title">Peluang Akademik</h1>
     <p class="page-description">
-      Jelajahi kompetisi mahasiswa, pendanaan riset dosen, beasiswa, dan program magang akademik.
+      Temukan kesempatan untuk berkembang, berkompetisi, mendapatkan beasiswa, dan memperoleh pendanaan.
     </p>
+    <p class="page-description">Tempat menemukan dan mengajukan kesempatan eksternal. Pengelolaan anggota penelitian dilakukan di Proyek & Kolaborasi.</p>
+    {% if user.is_authenticated %}<p class="page-description">Skor memakai 65% skill berbobot tingkat kemampuan/persyaratan dan 35% relevansi topik, bidang, serta kriteria; skill dihitung sekali. Bukan probabilitas diterima.</p>{% endif %}
   </div>
   <div class="page-header-actions">
     <a class="btn btn-secondary btn-sm" href="{% url 'saved-opportunities' %}">
@@ -69,6 +71,7 @@
     <div>
       <div class="opportunity-card-top">
         <span class="badge badge-lecturer">{{ opportunity.get_category_display }}</span>
+        {% if user.is_authenticated %}{% if opportunity.match_score_pct != None %}<span class="synergy-score-pill">{{ opportunity.match_score_pct }}% cocok</span>{% else %}<span class="skill-tag">Lengkapi profil untuk skor kecocokan</span>{% endif %}{% endif %}
         <span class="badge {% if opportunity.status == 'open' %}badge-success{% else %}badge-warning{% endif %}">
           {{ opportunity.get_status_display }}
         </span>
@@ -79,6 +82,7 @@
       </h3>
       <span class="opportunity-agency">{{ opportunity.organization }}{% if opportunity.location %} · {{ opportunity.location }}{% endif %}</span>
       <p class="opportunity-desc">{{ opportunity.summary }}</p>
+      {% if user.is_authenticated and opportunity.matching.score_pct != None %}<div class="opportunity-match-reasons">{% for reason in opportunity.matching.reasons %}<span>{{ reason }}</span>{% endfor %}</div>{% endif %}
 
       <div class="skill-tags">
         {% for s in opportunity.skills.all|slice:":4" %}

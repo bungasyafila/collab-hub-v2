@@ -12,7 +12,10 @@ class Opportunity(models.Model):
         SCHOLARSHIP = "scholarship", "Beasiswa"
         INTERNSHIP = "internship", "Magang"
         RESEARCH = "research", "Riset"
+        FUNDING = "funding", "Hibah & Pendanaan"
+        RESEARCH_PROGRAM = "research_program", "Program Penelitian"
         CONFERENCE = "conference", "Konferensi"
+        DEVELOPMENT = "development", "Program Pengembangan"
         EXCHANGE = "exchange", "Pertukaran"
         OTHER = "other", "Lainnya"
 
@@ -30,6 +33,8 @@ class Opportunity(models.Model):
     summary = models.CharField(max_length=300)
     description = models.TextField()
     eligibility = models.CharField(max_length=400, blank=True, help_text="Persyaratan peserta, pisahkan dengan koma.")
+    benefits = models.TextField(blank=True, help_text="Benefit program atau dukungan yang disebutkan penyelenggara.")
+    funding_amount = models.CharField(max_length=120, blank=True, help_text="Nominal atau rentang pendanaan jika tercantum resmi.")
     skills = models.ManyToManyField(Skill, through="OpportunitySkillRequirement", related_name="opportunities", blank=True)
     deadline = models.DateField()
     source_name = models.CharField(max_length=180)

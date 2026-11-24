@@ -17,6 +17,8 @@
       {% if project.category %} · {{ project.category }}{% endif %}
       {% if project.deadline %} · Tenggat: {{ project.deadline|date:"j F Y" }}{% endif %}
     </p>
+    {% if project.funding_opportunity %}<p class="page-description">Sumber pendanaan: <a href="{% url 'opportunity-detail' project.funding_opportunity.slug %}">{{ project.funding_opportunity.title }}</a> · {{ project.funding_opportunity.organization }}</p>{% endif %}
+    {% if project.funding_opportunity %}<p class="page-description">Sumber pendanaan: <a href="{% url 'opportunity-detail' project.funding_opportunity.slug %}">{{ project.funding_opportunity.title }}</a> · {{ project.funding_opportunity.organization }}</p>{% endif %}
   </div>
   <div class="page-header-actions">
     <a class="btn btn-secondary btn-sm" href="{% url 'project-list' %}">
@@ -53,7 +55,22 @@
       <p style="font-size:13.5px; line-height:1.6; color:var(--text-main);">
         {{ project.description|default:"Inisiatif riset kolaboratif civitas akademika."|linebreaksbr }}
       </p>
+      {% if project.team_needs %}<h4 style="margin:16px 0 6px;font-size:14px;">Peran dan kontribusi anggota yang diharapkan</h4><p>{{ project.team_needs|linebreaksbr }}</p>{% endif %}
     </div>
+
+    {% if matching %}
+    <div class="card">
+      {% if matching.personalized %}
+      <h3 style="font-size:16px;font-weight:700;margin:0 0 10px;">Kecocokan kamu dengan tim: {{ matching.team_score_pct }}%</h3>
+      <p style="font-size:13px;color:var(--text-muted);">Tim memenuhi {{ matching.team_coverage_pct }}% kebutuhan skill terdaftar. Jika bergabung, cakupan diperkirakan menjadi {{ matching.team_coverage_after_pct }}%.</p>
+      {% else %}<h3 style="font-size:16px;font-weight:700;margin:0 0 10px;">Evaluasi komposisi tim</h3><p>Tim memenuhi {{ matching.team_coverage_pct }}% kebutuhan skill. <a href="{% url 'profile-edit' %}">Lengkapi profil</a> untuk melihat kecocokan personal.</p>{% endif %}
+      {% if matching.contributes %}<p style="font-size:13px;"><strong>Kontribusimu:</strong> {{ matching.contributes|join:", " }}</p>{% endif %}
+      {% if matching.missing_skills %}<p style="font-size:13px;"><strong>Skill yang belum tercantum di profilmu:</strong> {{ matching.missing_skills|join:", " }}</p>{% endif %}
+      {% if matching.team_covered %}<p style="font-size:13px;"><strong>Skill yang sudah tersedia di tim:</strong> {{ matching.team_covered|join:", " }}</p>{% endif %}
+      {% if matching.team_missing %}<p style="font-size:13px;"><strong>Kebutuhan tim yang belum tercakup:</strong> {{ matching.team_missing|join:", " }}</p>{% endif %}
+      {% if matching.reasons %}<ul>{% for reason in matching.reasons %}<li>{{ reason }}</li>{% endfor %}</ul>{% endif %}
+    </div>
+    {% endif %}
 
     <!-- Tasks & Milestones Card -->
     <div class="card">
@@ -145,7 +162,7 @@
     {% endif %}
 
     <!-- Join Request Form (for Non-Members) -->
-    {% if user.is_authenticated and not is_member and user != project.owner %}
+    {% if user.is_authenticated and not is_member and user != project.owner and show_join_form %}
     <div class="card">
       <h3 style="font-size:16px; font-weight:700; margin-bottom:12px; display:flex; align-items:center; gap:8px;">
         <span class="material-symbols-outlined" style="color:var(--cobalt);">person_add</span>
@@ -169,6 +186,8 @@
       </form>
       {% endif %}
     </div>
+    {% elif user.is_authenticated and not is_member and user != project.owner and not accepting_members %}
+    <div class="card"><p>Proyek ini belum menerima anggota baru karena status atau kapasitasnya.</p></div>
     {% elif not user.is_authenticated %}
     <div class="card" style="text-align:center; padding:24px;">
       <p style="font-size:13.5px; color:var(--text-muted); margin-bottom:12px;">
@@ -202,6 +221,7 @@
               <span class="badge {% if member.role == 'owner' %}badge-lecturer{% else %}badge-student{% endif %}" style="font-size:10px; padding:1px 6px;">
                 {{ member.get_role_display }}
               </span>
+              <div class="skill-tags">{% for skill in member.user.user_skills.all|slice:":3" %}<span class="skill-tag">{{ skill.skill.name }}</span>{% endfor %}</div>
             </div>
           </div>
 

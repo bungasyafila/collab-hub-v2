@@ -11,8 +11,27 @@ from apps.interactions.models import SavedOpportunity
 from apps.notifications.models import Notification
 from apps.recommendations.models import RecommendationEvent
 from apps.skills.models import Skill
+from data_science.recommendation import opportunity_match
 from .forms import ApplicationForm, OpportunityForm
 from .models import Opportunity, OpportunityApplication
+
+
+OPPORTUNITY_CATEGORY_FILTERS = [
+    ("competition", "Kompetisi"),
+    ("scholarship", "Beasiswa"),
+    ("funding", "Hibah & Pendanaan"),
+    ("research_program", "Program Penelitian"),
+    ("conference_publication", "Konferensi & Publikasi"),
+    ("development_program", "Magang & Program Pengembangan"),
+]
+OPPORTUNITY_CATEGORY_VALUES = {
+    "competition": [Opportunity.Category.COMPETITION],
+    "scholarship": [Opportunity.Category.SCHOLARSHIP],
+    "funding": [Opportunity.Category.FUNDING],
+    "research_program": [Opportunity.Category.RESEARCH_PROGRAM, Opportunity.Category.RESEARCH],
+    "conference_publication": [Opportunity.Category.CONFERENCE],
+    "development_program": [Opportunity.Category.DEVELOPMENT, Opportunity.Category.INTERNSHIP, Opportunity.Category.EXCHANGE, Opportunity.Category.OTHER],
+}
 
 
 def opportunity_list(request):
@@ -22,15 +41,21 @@ def opportunity_list(request):
     skill_id = request.GET.get("skill", "")
     if query:
         opportunities = opportunities.filter(Q(title__icontains=query) | Q(organization__icontains=query) | Q(summary__icontains=query) | Q(description__icontains=query))
-    if category in Opportunity.Category.values:
-        opportunities = opportunities.filter(category=category)
+    if category in OPPORTUNITY_CATEGORY_VALUES:
+        opportunities = opportunities.filter(category__in=OPPORTUNITY_CATEGORY_VALUES[category])
+    else:
+        category = ""
     if skill_id.isdigit():
         opportunities = opportunities.filter(skills__id=int(skill_id))
     page = Paginator(opportunities.distinct(), 12).get_page(request.GET.get("page"))
+    if request.user.is_authenticated:
+        for opportunity in page.object_list:
+            opportunity.matching = opportunity_match(request.user, opportunity)
+            opportunity.match_score_pct = opportunity.matching["score_pct"]
     saved_ids = set()
     if request.user.is_authenticated:
         saved_ids = set(SavedOpportunity.objects.filter(user=request.user, opportunity__in=page.object_list).values_list("opportunity_id", flat=True))
-    return render(request, "opportunities/list.html", {"page": page, "query": query, "category": category, "skill_id": skill_id, "categories": Opportunity.Category.choices, "skills": Skill.objects.order_by("name"), "saved_ids": saved_ids})
+    return render(request, "opportunities/list.html", {"page": page, "query": query, "category": category, "skill_id": skill_id, "categories": OPPORTUNITY_CATEGORY_FILTERS, "skills": Skill.objects.order_by("name"), "saved_ids": saved_ids})
 
 
 def opportunity_detail(request, slug):

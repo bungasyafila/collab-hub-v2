@@ -6,8 +6,38 @@ from django.http import HttpResponseForbidden
 from django.shortcuts import get_object_or_404, redirect, render
 
 from apps.notifications.models import Notification
+from apps.accounts.models import User
 from .forms import CommentForm, PostForm
 from .models import Comment, Post, Reaction
+from data_science.skill_gap import trending_project_skills
+
+
+def _trending_context():
+    trending = trending_project_skills()
+
+    def chart_rows(rows, value_key):
+        return [
+            {"skill": row["skill"], "skill_id": int(row["skill_id"]), "value": int(row[value_key])}
+            for row in rows
+        ]
+
+    chart_data = {
+        "demanded": chart_rows(trending["demanded"], "project_demand"),
+        "owned": chart_rows(trending["common"], "supply"),
+        "gaps": [
+            {
+                "skill": row["skill"], "skill_id": int(row["skill_id"]),
+                "demand": int(row["project_demand"]), "supply": int(row["supply"]),
+                "gap": int(row["gap"]),
+            }
+            for row in trending["gaps"]
+        ],
+    }
+    return {
+        "trending_skills": trending,
+        "trending_chart_data": chart_data,
+        "contains_demo_data": User.objects.filter(is_demo=True).exists(),
+    }
 
 
 def feed(request):
@@ -16,7 +46,7 @@ def feed(request):
     reacted_ids = set()
     if request.user.is_authenticated:
         reacted_ids = set(Reaction.objects.filter(user=request.user, post__in=page.object_list).values_list("post_id", flat=True))
-    return render(request, "community/feed.html", {"page": page, "post_form": PostForm(), "comment_form": CommentForm(), "reacted_ids": reacted_ids})
+    return render(request, "community/feed.html", {"page": page, "post_form": PostForm(), "comment_form": CommentForm(), "reacted_ids": reacted_ids, **_trending_context()})
 
 
 @login_required
@@ -29,7 +59,7 @@ def post_create(request):
         messages.success(request, "Postingan dibagikan ke komunitas.")
         return redirect("community-feed")
     posts = Paginator(Post.objects.select_related("author").annotate(reaction_count=Count("reactions"), comment_count=Count("comments")).prefetch_related("comments__author").order_by("-created_at", "-pk"), 15).get_page(1)
-    return render(request, "community/feed.html", {"page": posts, "post_form": form, "comment_form": CommentForm(), "reacted_ids": set()})
+    return render(request, "community/feed.html", {"page": posts, "post_form": form, "comment_form": CommentForm(), "reacted_ids": set(), **_trending_context()})
 
 
 def post_detail(request, post_id):
