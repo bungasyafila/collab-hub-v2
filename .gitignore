@@ -6,3 +6,8 @@ db.sqlite3
 media/
 staticfiles/
 .env
+.env.*
+!.env.example
+build/
+dist/
+*.egg-info/
