@@ -4,14 +4,14 @@
 {% block title %}Temukan Rekan & Kolaborator Riset · COLLAB HUB{% endblock %}
 
 {% block content %}
-<div class="page-header">
+<div class="page-header page-header-featured page-header-people">
   <div class="page-header-copy">
     <span class="eyebrow">JEJARING AKADEMIK · KAMPUS</span>
     <h1 class="page-title">Temukan Rekan & Kolaborator</h1>
     <p class="page-description">
       Jelajahi profil mahasiswa, dosen, dan asisten riset berdasarkan kecocokan keahlian, minat proyek, dan institusi.
     </p>
-    {% if user.is_authenticated %}<p class="page-description">Skor memakai 35% skill pelengkap kandidat, 25% kesamaan skill profil, dan 40% relevansi bidang, minat, serta bio. Skor bukan probabilitas keberhasilan.</p>{% endif %}
+    {% if user.is_authenticated %}<p class="page-description">Skor memakai 80% sinergi skill (skill pelengkap dan skill yang sama) serta 20% TF-IDF antara bio profilmu dan bio kandidat. Level kemampuan dan informasi bidang/minat di luar bio tidak dihitung; skor bukan probabilitas keberhasilan.</p>{% endif %}
   </div>
 </div>
 
@@ -50,7 +50,7 @@
 <!-- People Cards Grid -->
 <div class="cards-grid">
   {% for person in page %}
-  <div class="card" style="display:flex; flex-direction:column; justify-content:space-between;">
+  <div class="card discover-person-card" style="display:flex; flex-direction:column; justify-content:space-between;">
     <div>
       <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom:14px;">
         <div style="display:flex; align-items:center; gap:12px;">
@@ -73,7 +73,7 @@
       </div>
       {% if user.is_authenticated and user != person %}{% if person.match_score_pct != None %}<span class="synergy-score-pill">{{ person.match_score_pct }}% cocok dengan profilmu</span>{% else %}<span class="skill-tag">Lengkapi profil untuk skor kecocokan</span>{% endif %}{% endif %}
       {% if person.is_demo %}<span class="badge badge-warning" style="margin:-4px 0 10px;">DATA DEMO · SIMULASI</span>{% endif %}
-      {% if user.is_authenticated and user != person and person.matching.score_pct != None %}<div class="person-match-breakdown"><strong>Skill sama:</strong> {{ person.matching.same_skills|join:", "|default:"Belum ada" }}<br><strong>Skill pelengkap:</strong> {{ person.matching.complementary_skills|join:", "|default:"Belum tersedia" }}<br><strong>Relevansi bidang/minat:</strong> {{ person.matching.topic_similarity|floatformat:2 }}</div>{% endif %}
+      {% if user.is_authenticated and user != person and person.matching.score_pct != None %}<div class="person-match-breakdown"><strong>Skill sama:</strong> {{ person.matching.same_skills|join:", "|default:"Belum ada" }}<br><strong>Skill pelengkap:</strong> {{ person.matching.complementary_skills|join:", "|default:"Belum tersedia" }}</div>{% endif %}
 
       <p class="opportunity-desc" style="font-size:13px; margin-bottom:14px;">
         {{ person.profile.bio|default:"Pengguna aktif Collab Hub yang terbuka untuk kolaborasi riset dan capstone."|truncatechars:120 }}
@@ -85,6 +85,10 @@
         {% empty %}
         <span class="skill-tag" style="color:var(--text-subtle);">Profil umum</span>
         {% endfor %}
+      </div>
+      <div class="discover-person-signals">
+        {% if person.profile.is_available %}<span class="discover-availability"><i></i>Terbuka berkolaborasi</span>{% endif %}
+        {% with portfolio=person.portfolio_items.all|first %}{% if portfolio %}<a class="discover-portfolio" href="{% if portfolio.url %}{{ portfolio.url }}{% else %}{% url 'public-profile' person.pk %}{% endif %}"{% if portfolio.url %} target="_blank" rel="noopener noreferrer"{% endif %}><span class="material-symbols-outlined">work_outline</span><span><strong>{{ portfolio.title|truncatechars:30 }}</strong><small>{{ portfolio.role|default:"Portofolio" }}</small></span><span class="material-symbols-outlined">arrow_outward</span></a>{% endif %}{% endwith %}
       </div>
     </div>
 

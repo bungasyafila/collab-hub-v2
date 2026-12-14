@@ -10,9 +10,6 @@ from apps.profiles.models import Profile
 from apps.skills.models import UserSkill
 from apps.analytics.models import ModelRun
 
-PROFICIENCY_WEIGHT = {"beginner": 0.4, "intermediate": 0.65, "advanced": 0.85, "expert": 1.0}
-
-
 def build_student_clusters(actor=None, minimum_users=6):
     profiles = list(Profile.objects.filter(
         user__role=User.Role.STUDENT,
@@ -25,8 +22,8 @@ def build_student_clusters(actor=None, minimum_users=6):
         _record(actor, result, {}, {"features": 0, "eligible_profiles": len(profiles)})
         return result
     for profile in profiles:
-        skill_map = {item.skill.normalized_name: PROFICIENCY_WEIGHT[item.proficiency] for item in profile.user.user_skills.all()}
-        rows.append({name: skill_map.get(name, 0.0) for name in feature_names})
+        skill_names = {item.skill.normalized_name for item in profile.user.user_skills.all()}
+        rows.append({name: int(name in skill_names) for name in feature_names})
         user_lookup.append(profile.user_id)
     frame = pd.DataFrame(rows, columns=feature_names, index=user_lookup).fillna(0)
     distinct = int(frame.drop_duplicates().shape[0])
@@ -54,13 +51,13 @@ def build_student_clusters(actor=None, minimum_users=6):
     for cluster_id in range(k):
         member_indexes = np.where(labels == cluster_id)[0]
         mean_skill = frame.iloc[member_indexes].mean(axis=0).sort_values(ascending=False)
-        top_skills = [{"skill": name, "mean_proficiency": round(float(value), 3)} for name, value in mean_skill.items() if value > 0][:5]
+        top_skills = [{"skill": name, "member_share_pct": round(float(value) * 100, 1)} for name, value in mean_skill.items() if value > 0][:5]
         clusters.append({"cluster": cluster_id, "members": int(len(member_indexes)), "dominant_skills": top_skills})
-    result = {"status": "succeeded", "reason": "K-Means dibatasi maksimal 3 cluster pada vektor skill proficiency yang diskalakan. Jika variasi profil tidak cukup, jumlah cluster aktual lebih kecil; hasil tetap segmentasi eksploratif, bukan label akademik.", "users": len(frame), "clusters": clusters, "n_clusters": k, "silhouette_score": round(score, 4), "candidate_scores": [{"k": k, "silhouette": round(score, 4)}], "scatter_points": scatter_points}
-    _record(actor, result, {"n_clusters": k, "max_clusters": 3, "random_state": 42, "n_init": 10, "scaler": "StandardScaler", "selection": "fixed maximum, reduced only if data cannot form 3 groups"}, {"features": len(feature_names), "eligible_profiles": len(frame), "distinct_vectors": distinct, "skill_names": feature_names})
+    result = {"status": "succeeded", "reason": "K-Means mengelompokkan profil dari kepemilikan skill biner (dimiliki/tidak dimiliki), tanpa memakai level kemampuan. Maksimal 3 cluster; segmentasi bersifat eksploratif, bukan label akademik.", "users": len(frame), "clusters": clusters, "n_clusters": k, "silhouette_score": round(score, 4), "candidate_scores": [{"k": k, "silhouette": round(score, 4)}], "scatter_points": scatter_points}
+    _record(actor, result, {"n_clusters": k, "max_clusters": 3, "random_state": 42, "n_init": 10, "scaler": "StandardScaler", "skill_encoding": "binary ownership (1/0)", "selection": "fixed maximum, reduced only if data cannot form 3 groups"}, {"features": len(feature_names), "eligible_profiles": len(frame), "distinct_vectors": distinct, "skill_names": feature_names})
     return result
 
 
 def _record(actor, result, parameters, feature_summary):
     status = ModelRun.Status.SUCCEEDED if result["status"] == "succeeded" else ModelRun.Status.INSUFFICIENT_DATA
-    ModelRun.objects.create(algorithm="KMeans student skill segments", feature_version="skills-proficiency-v1", status=status, parameters=parameters, metrics={key: result[key] for key in ("n_clusters", "silhouette_score", "candidate_scores", "clusters", "users", "scatter_points", "reason") if key in result}, feature_summary=feature_summary, executed_by=actor)
+    ModelRun.objects.create(algorithm="KMeans student skill segments", feature_version="skills-ownership-v2", status=status, parameters=parameters, metrics={key: result[key] for key in ("n_clusters", "silhouette_score", "candidate_scores", "clusters", "users", "scatter_points", "reason") if key in result}, feature_summary=feature_summary, executed_by=actor)

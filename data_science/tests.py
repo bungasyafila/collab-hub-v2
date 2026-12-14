@@ -70,18 +70,56 @@ class RecommendationTests(TestCase):
         self.assertTrue(result["available"])
         self.assertEqual([row["opportunity"] for row in result["items"]], [self.active])
         self.assertEqual(result["items"][0]["matched_skills"], ["Python"])
-        self.assertIn("cosine similarity", result["reason"])
+        self.assertIn("kepemilikan skill", result["reason"])
         self.assertLessEqual(result["items"][0]["score"], 1)
 
-    def test_opportunity_match_respects_minimum_proficiency(self):
+    def test_opportunity_match_uses_skill_ownership_without_proficiency_levels(self):
         requirement = self.active.opportunityskillrequirement_set.get(skill=self.python)
         requirement.minimum_proficiency = UserSkill.Proficiency.EXPERT
         requirement.save(update_fields=["minimum_proficiency"])
+        self.user.user_skills.filter(skill=self.python).update(proficiency=UserSkill.Proficiency.BEGINNER)
 
         result = opportunity_match(self.user, self.active)
 
-        self.assertEqual(result["matched_skills"], [])
-        self.assertEqual(result["missing_skills"], ["Python"])
+        self.assertEqual(result["matched_skills"], ["Python"])
+        self.assertEqual(result["missing_skills"], [])
+        self.assertEqual(result["skill_match"], 1.0)
+        self.assertEqual(result["score_pct"], 80.0)
+
+    def test_opportunity_ranking_uses_bio_similarity_to_opportunity_description(self):
+        self.user.profile.bio = "Saya meneliti machine learning untuk analisis data pendidikan."
+        self.user.profile.save(update_fields=["bio"])
+        self.active.summary = "Riset machine learning untuk pendidikan."
+        self.active.description = "Analisis data pendidikan menggunakan machine learning."
+        self.active.save(update_fields=["summary", "description"])
+        unrelated = Opportunity.objects.create(
+            owner=self.owner, title="Pameran Seni", slug="pameran-seni", category=Opportunity.Category.RESEARCH,
+            organization="Galeri", summary="Seni klasik dan pameran patung.", description="Kajian sejarah seni rupa.",
+            deadline=self.active.deadline, source_name="Galeri", source_url="https://example.test/seni",
+        )
+        unrelated.skills.add(self.python)
+
+        result = opportunity_recommendations(self.user)
+
+        self.assertEqual(result["items"][0]["opportunity"], self.active)
+        self.assertGreater(result["items"][0]["score"], result["items"][1]["score"])
+        self.assertIn("bio", result["reason"].casefold())
+
+    def test_project_profile_match_uses_skill_ownership_only(self):
+        owner = User.objects.create_user(username="skill-project-owner", email="skill-project-owner@example.test", password="pass")
+        project = Project.objects.create(owner=owner, title="Unrelated title", slug="unrelated-title")
+        ProjectSkillRequirement.objects.create(project=project, skill=self.python)
+
+        self.user.user_skills.filter(skill=self.python).update(proficiency=UserSkill.Proficiency.BEGINNER)
+        beginner_score = project_match(self.user, project)["score_pct"]
+        project.title = "A different title with no textual overlap"
+        project.description = "A different description"
+        project.save(update_fields=["title", "description"])
+        self.user.user_skills.filter(skill=self.python).update(proficiency=UserSkill.Proficiency.EXPERT)
+        expert_score = project_match(self.user, project)["score_pct"]
+
+        self.assertEqual(beginner_score, 100.0)
+        self.assertEqual(expert_score, beginner_score)
 
     def test_cold_start_returns_guidance_instead_of_fake_scores(self):
         new_user = User.objects.create_user(username="new", email="new@example.test", password="pass")
@@ -103,6 +141,23 @@ class RecommendationTests(TestCase):
         self.assertTrue(result["available"])
         self.assertEqual([row["user"] for row in result["items"]], [candidate])
         self.assertEqual(result["items"][0]["complementary_skills"], ["UI Design"])
+
+    def test_collaborator_ranking_uses_similarity_between_profile_bios(self):
+        self.user.profile.bio = "Saya meneliti machine learning untuk analisis data pendidikan."
+        self.user.profile.save(update_fields=["bio"])
+        relevant = User.objects.create_user(username="relevant-peer", email="relevant-peer@example.test", password="pass")
+        relevant.profile.bio = "Saya tertarik pada machine learning dan analisis data pendidikan."
+        relevant.profile.save(update_fields=["bio"])
+        relevant.user_skills.create(skill=self.design)
+        unrelated = User.objects.create_user(username="unrelated-peer", email="unrelated-peer@example.test", password="pass")
+        unrelated.profile.bio = "Saya menekuni seni patung, seni klasik, dan sejarah galeri."
+        unrelated.profile.save(update_fields=["bio"])
+        unrelated.user_skills.create(skill=self.design)
+
+        result = collaborator_recommendations(self.user)
+
+        self.assertEqual(result["items"][0]["user"], relevant)
+        self.assertGreater(result["items"][0]["score"], result["items"][1]["score"])
 
     def test_project_recommendations_rank_a_candidate_who_fills_a_team_skill_gap(self):
         owner = User.objects.create_user(username="project-owner", email="project-owner@example.test", password="pass", field_of_study="Informatika")
@@ -160,6 +215,26 @@ class TeamMatchingTests(TestCase):
 
 
 class ClusteringTests(TestCase):
+    def test_clustering_ignores_proficiency_when_skill_ownership_is_identical(self):
+        skill = Skill.objects.create(name="Python")
+        levels = [
+            UserSkill.Proficiency.BEGINNER,
+            UserSkill.Proficiency.INTERMEDIATE,
+            UserSkill.Proficiency.ADVANCED,
+            UserSkill.Proficiency.EXPERT,
+            UserSkill.Proficiency.BEGINNER,
+            UserSkill.Proficiency.EXPERT,
+        ]
+        for index, level in enumerate(levels):
+            user = User.objects.create_user(username=f"same-skill-{index}", email=f"same-skill-{index}@example.test", password="pass")
+            UserSkill.objects.create(user=user, skill=skill, proficiency=level)
+
+        result = build_student_clusters(minimum_users=6)
+
+        self.assertEqual(result["status"], "insufficient_data")
+        self.assertEqual(result["users"], 6)
+        self.assertEqual(ModelRun.objects.get().feature_version, "skills-ownership-v2")
+
     def test_clustering_reports_insufficient_data_without_fabricating_clusters(self):
         result = build_student_clusters(minimum_users=6)
         self.assertEqual(result["status"], "insufficient_data")

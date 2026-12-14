@@ -4,7 +4,7 @@
 {% block title %}Peluang Akademik · COLLAB HUB{% endblock %}
 
 {% block content %}
-<div class="page-header">
+<div class="page-header page-header-featured page-header-opportunities">
   <div class="page-header-copy">
     <span class="eyebrow">KESEMPATAN AKADEMIK EKSTERNAL</span>
     <h1 class="page-title">Peluang Akademik</h1>
@@ -12,7 +12,7 @@
       Temukan kesempatan untuk berkembang, berkompetisi, mendapatkan beasiswa, dan memperoleh pendanaan.
     </p>
     <p class="page-description">Tempat menemukan dan mengajukan kesempatan eksternal. Pengelolaan anggota penelitian dilakukan di Proyek & Kolaborasi.</p>
-    {% if user.is_authenticated %}<p class="page-description">Skor memakai 65% skill berbobot tingkat kemampuan/persyaratan dan 35% relevansi topik, bidang, serta kriteria; skill dihitung sekali. Bukan probabilitas diterima.</p>{% endif %}
+    {% if user.is_authenticated %}<p class="page-description">Skor memakai 80% kepemilikan skill (wajib berbobot 1, opsional 0,5) dan 20% TF-IDF antara bio profilmu dengan ringkasan/deskripsi peluang. Level kemampuan tidak dihitung; tanpa kebutuhan skill terstruktur, skor memakai TF-IDF bio saja. Bukan peluang diterima.</p>{% endif %}
   </div>
   <div class="page-header-actions">
     <a class="btn btn-secondary btn-sm" href="{% url 'saved-opportunities' %}">
@@ -70,8 +70,8 @@
   <div class="opportunity-card">
     <div>
       <div class="opportunity-card-top">
-        <span class="badge badge-lecturer">{{ opportunity.get_category_display }}</span>
-        {% if user.is_authenticated %}{% if opportunity.match_score_pct != None %}<span class="synergy-score-pill">{{ opportunity.match_score_pct }}% cocok</span>{% else %}<span class="skill-tag">Lengkapi profil untuk skor kecocokan</span>{% endif %}{% endif %}
+        <span class="badge badge-lecturer opportunity-category opportunity-category-{{ opportunity.category }}">{{ opportunity.get_category_display }}</span>
+        {% if user.is_authenticated %}{% if opportunity.match_score_pct != None %}<span class="synergy-score-pill">{{ opportunity.match_score_pct|floatformat:0 }}% cocok</span>{% elif not opportunity.matching.match_available %}<span class="skill-tag">{% if opportunity.matching.personalized %}Peluang belum mencantumkan skill{% else %}Tambahkan skill pada profil{% endif %}</span>{% endif %}{% endif %}
         <span class="badge {% if opportunity.status == 'open' %}badge-success{% else %}badge-warning{% endif %}">
           {{ opportunity.get_status_display }}
         </span>
@@ -94,7 +94,7 @@
     </div>
 
     <div class="opportunity-meta-row">
-      <span style="display:flex; align-items:center; gap:4px; font-weight:500;">
+      <span class="opportunity-deadline" style="display:flex; align-items:center; gap:4px; font-weight:500;">
         <span class="material-symbols-outlined" style="font-size:16px; color:var(--text-subtle);">event</span>
         <span>Tenggat {{ opportunity.deadline|date:"j M Y" }}</span>
       </span>

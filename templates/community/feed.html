@@ -6,7 +6,7 @@
 {% block extra_styles %}<link rel="stylesheet" href="{% static 'css/community-insights.css' %}?v=20261122-skill-plots">{% endblock %}
 
 {% block content %}
-<div class="page-header">
+<div class="page-header page-header-featured page-header-community">
   <div class="page-header-copy">
     <span class="eyebrow">RUANG KOLABORASI</span>
     <h1 class="page-title">Komunitas Kampus</h1>
@@ -14,16 +14,7 @@
   </div>
 </div>
 
-<section class="community-insights" aria-labelledby="trending-skills-title">
-  <div class="community-insights-heading"><div><span class="eyebrow">DATA KOLABORASI</span><h2 id="trending-skills-title">Trending Skills</h2><p>Skill yang banyak dibutuhkan dan dimiliki oleh pengguna di komunitas.</p>{% if contains_demo_data %}<span class="badge badge-warning">Agregat mencakup akun demo/simulasi</span>{% endif %}</div></div>
-  <div class="community-insights-grid">
-    <article class="community-insight-card"><h3>Banyak Dibutuhkan</h3><p>Jumlah proyek aktif yang mencari setiap skill.</p>{% if trending_chart_data.demanded %}{{ trending_chart_data.demanded|json_script:"trending-demand-data" }}<div id="trending-demand-chart" data-route="{% url 'project-list' %}" class="community-skill-chart" role="img" aria-label="Grafik jumlah proyek yang membutuhkan setiap skill"></div>{% else %}<div class="insight-empty insight-empty-state"><span>Belum ada kebutuhan skill proyek.</span></div>{% endif %}</article>
-    <article class="community-insight-card"><h3>Banyak Dimiliki</h3><p>Jumlah pengguna unik yang memiliki skill.</p>{% if trending_chart_data.owned %}{{ trending_chart_data.owned|json_script:"trending-owned-data" }}<div id="trending-owned-chart" data-route="{% url 'people-search' %}" class="community-skill-chart" role="img" aria-label="Grafik jumlah pengguna yang memiliki setiap skill"></div>{% else %}<div class="insight-empty insight-empty-state"><span>Belum ada skill pada profil.</span></div>{% endif %}</article>
-    <article class="community-insight-card"><h3>Perlu Dikembangkan</h3><p>Perbandingan permintaan dan ketersediaan skill.</p><div class="insight-legend"><span><i class="legend-demand"></i>Permintaan</span><span><i class="legend-supply"></i>Pasokan</span><span><i class="legend-gap"></i>Kekurangan</span></div>{% if trending_chart_data.gaps %}{{ trending_chart_data.gaps|json_script:"trending-gap-data" }}<div id="trending-gap-chart" data-route="{% url 'project-list' %}" class="community-skill-chart" role="img" aria-label="Grafik perbandingan permintaan, pasokan, dan kekurangan skill"></div>{% else %}<div class="insight-empty insight-empty-state"><span class="material-symbols-outlined">check_circle</span><strong>Belum ada skill yang kekurangan pasokan</strong><span>Ketersediaan skill saat ini sudah mencukupi kebutuhan proyek.</span></div>{% endif %}</article>
-  </div>
-</section>
-
-<div class="admin-grid-layout" style="margin-bottom: 24px;">
+<div class="admin-grid-layout community-feed-layout" style="margin-bottom: 24px;">
   <!-- Left Main Column: Post Composer & Feed Stream -->
   <div>
     <!-- Post Composer Card -->
@@ -66,6 +57,7 @@
             <div>
               <div style="font-weight:700; font-size:14px; color:var(--text-main);">
                 <a href="{% url 'public-profile' post.author_id %}">{{ post.author.get_full_name|default:post.author.username }}</a>
+                {% if post.author.is_demo %}<span class="badge community-demo-badge">SIMULASI</span>{% endif %}
               </div>
               <div style="font-size:11.5px; color:var(--text-subtle);">
                 {{ post.author.field_of_study|default:"Akademisi" }} · {{ post.created_at|date:"j M Y, H:i" }}
@@ -163,6 +155,15 @@
         Ruang ini didedikasikan untuk kolaborasi positif sivitas akademika. Jaga etika penelitian, hindari plagiarisme, dan hargai keragaman disiplin ilmu.
       </p>
     </div>
+
+    <section class="community-insights" aria-labelledby="trending-skills-title">
+      <div class="community-insights-heading"><div><span class="eyebrow">DATA KOLABORASI</span><h2 id="trending-skills-title">Trending Skills</h2><p>Skill yang banyak dibutuhkan dan dimiliki oleh pengguna di komunitas.</p>{% if contains_demo_data %}<span class="badge badge-warning">Agregat mencakup akun demo/simulasi</span>{% endif %}</div></div>
+      <div class="community-insights-grid">
+        <article class="community-insight-card"><h3>Banyak Dibutuhkan</h3><p>Jumlah proyek aktif yang mencari setiap skill.</p>{% if trending_chart_data.demanded %}{{ trending_chart_data.demanded|json_script:"trending-demand-data" }}<div id="trending-demand-chart" data-route="{% url 'project-list' %}" class="community-skill-chart" role="img" aria-label="Grafik jumlah proyek yang membutuhkan setiap skill"></div>{% else %}<div class="insight-empty insight-empty-state"><span>Belum ada kebutuhan skill proyek.</span></div>{% endif %}</article>
+        <article class="community-insight-card"><h3>Banyak Dimiliki</h3><p>Jumlah pengguna unik yang memiliki skill.</p>{% if trending_chart_data.owned %}{{ trending_chart_data.owned|json_script:"trending-owned-data" }}<div id="trending-owned-chart" data-route="{% url 'people-search' %}" class="community-skill-chart" role="img" aria-label="Grafik jumlah pengguna yang memiliki skill"></div>{% else %}<div class="insight-empty insight-empty-state"><span>Belum ada skill pada profil.</span></div>{% endif %}</article>
+        <article class="community-insight-card"><h3>Perlu Dikembangkan</h3><p>Perbandingan permintaan dan ketersediaan skill.</p><div class="insight-legend"><span><i class="legend-demand"></i>Permintaan</span><span><i class="legend-supply"></i>Pasokan</span><span><i class="legend-gap"></i>Kekurangan</span></div>{% if trending_chart_data.gaps %}{{ trending_chart_data.gaps|json_script:"trending-gap-data" }}<div id="trending-gap-chart" data-route="{% url 'project-list' %}" class="community-skill-chart" role="img" aria-label="Grafik perbandingan permintaan, pasokan, dan kekurangan skill"></div>{% else %}<div class="insight-empty insight-empty-state"><span class="material-symbols-outlined">check_circle</span><strong>Belum ada skill yang kekurangan pasokan</strong><span>Ketersediaan skill saat ini sudah mencukupi kebutuhan proyek.</span></div>{% endif %}</article>
+      </div>
+    </section>
   </div>
 </div>
 {% endblock %}

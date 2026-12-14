@@ -11,10 +11,35 @@ from data_science.recommendation import project_match
 
 from apps.accounts.models import User
 from apps.notifications.models import Notification
+from apps.opportunities.models import OpportunityApplication
 from .forms import JoinRequestForm, ProjectForm, TaskForm
 from .models import CollaborationRequest, Project, ProjectMember, Task
 
 User = get_user_model()
+
+
+@login_required
+def my_teams(request):
+    projects = Project.objects.filter(
+        Q(owner=request.user) | Q(memberships__user=request.user)
+    ).distinct().annotate(
+        member_count=Count("memberships", distinct=True),
+        task_count=Count("tasks", distinct=True),
+        completed_task_count=Count("tasks", filter=Q(tasks__status=Task.Status.DONE), distinct=True),
+    ).select_related("owner").prefetch_related("memberships__user", "tasks")
+    applications = OpportunityApplication.objects.filter(applicant=request.user).select_related(
+        "opportunity", "opportunity__owner"
+    ).order_by("-updated_at")
+    selected_tab = request.GET.get("tab", "all")
+    if selected_tab == "projects":
+        applications = applications.none()
+    elif selected_tab == "opportunities":
+        projects = projects.none()
+    return render(request, "projects/my_teams.html", {
+        "projects": projects,
+        "applications": applications,
+        "selected_tab": selected_tab,
+    })
 
 
 def _project_has_open_slot(project, exclude_requester_id=None):
@@ -55,7 +80,7 @@ def project_list(request):
             project.open_for_members = project.status in (Project.Status.PLANNING, Project.Status.ACTIVE) and project.matching["vacancies"] > 0
         if tab == "recommended":
             rows = [project for project in rows if project.matching["personalized"] and project.open_for_members and project.owner_id != request.user.pk and project.pk not in member_ids]
-            rows.sort(key=lambda project: (-project.matching["team_score"], -project.matching["score"], project.title.casefold()))
+            rows.sort(key=lambda project: (-(project.matching["team_score"] or 0), project.title.casefold()))
         elif tab == "recruiting":
             rows = [project for project in rows if project.open_for_members]
         else:

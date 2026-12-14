@@ -2,6 +2,8 @@ Django==5.2.8
 gunicorn
 whitenoise
 psycopg[binary]
+django-cloudinary-storage==0.3.0
+cloudinary==1.47.0
 python-dotenv==1.2.4
 Pillow==13.0.0
 numpy==2.5.4

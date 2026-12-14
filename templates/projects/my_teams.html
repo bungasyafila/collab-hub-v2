@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Tim Saya · COLLAB HUB{% endblock %}
+{% block content %}
+<section class="teams-page">
+  <header class="teams-hero">
+    <span class="eyebrow">RUANG KOLABORASI PRIBADI</span>
+    <h1 class="page-title">Tim Saya<span>.</span></h1>
+    <p class="page-description">Satu tempat untuk mengikuti proyek tim dan melihat perkembangan lamaran peluang akademikmu.</p>
+    <div class="teams-tabs" role="navigation" aria-label="Filter aktivitas">
+      <a class="{% if selected_tab == 'all' %}is-active{% endif %}" href="?tab=all">Semua aktivitas</a>
+      <a class="{% if selected_tab == 'projects' %}is-active{% endif %}" href="?tab=projects">Proyek saya</a>
+      <a class="{% if selected_tab == 'opportunities' %}is-active{% endif %}" href="?tab=opportunities">Peluang diikuti</a>
+    </div>
+  </header>
+
+  {% if selected_tab != 'opportunities' %}
+  <section class="teams-section" aria-labelledby="my-projects-title">
+    <div class="teams-section-heading"><div><span class="eyebrow">WORKSPACE TIM</span><h2 id="my-projects-title">Proyek Saya</h2></div><a class="btn btn-primary btn-sm" href="{% url 'project-create' %}"><span class="material-symbols-outlined">add</span>Inisiatif Baru</a></div>
+    <div class="teams-project-grid">
+      {% for project in projects %}
+      <article class="teams-project-card">
+        <div class="teams-project-art" aria-hidden="true"><span class="teams-art-orbit"></span><span class="teams-art-dot"></span><span class="teams-art-grid"></span><span class="teams-project-category">{{ project.category|default:"RISET & INOVASI"|upper }}</span></div>
+        <div class="teams-project-body">
+          <div class="teams-project-meta"><span class="teams-status teams-status-{{ project.status }}">{{ project.get_status_display }}</span>{% if project.deadline %}<span class="teams-deadline"><span class="material-symbols-outlined">event</span>{{ project.deadline|date:"j M Y" }}</span>{% endif %}</div>
+          <h3><a href="{% url 'project-detail' project.slug %}">{{ project.title }}</a></h3>
+          <p>{{ project.description|default:project.team_needs|default:"Ruang kerja kolaborasi untuk mengembangkan ide bersama."|truncatechars:125 }}</p>
+          <div class="teams-owner"><span class="avatar">{{ project.owner.first_name|default:project.owner.username|slice:":1"|upper }}</span><span>Dipimpin <strong>{{ project.owner.get_full_name|default:project.owner.username }}</strong>{% if project.owner_id == user.id %}<em> · Kamu</em>{% endif %}</span></div>
+          <div class="teams-progress-label"><span>Progress tugas</span><strong>{{ project.completed_task_count }} / {{ project.task_count }} selesai</strong></div>
+          <div class="teams-progress"><span style="width:{% if project.task_count %}{% widthratio project.completed_task_count project.task_count 100 %}{% else %}0{% endif %}%"></span></div>
+          <footer class="teams-project-footer"><div class="teams-members" aria-label="{{ project.member_count }} anggota tim">{% for membership in project.memberships.all|slice:":4" %}<span class="avatar" title="{{ membership.user.get_full_name|default:membership.user.username }}">{{ membership.user.first_name|default:membership.user.username|slice:":1"|upper }}</span>{% empty %}<span class="teams-no-members">Belum ada anggota</span>{% endfor %}<small>{{ project.member_count }} anggota</small></div><a class="teams-open-link" href="{% url 'project-detail' project.slug %}" aria-label="Buka {{ project.title }}"><span class="material-symbols-outlined">arrow_outward</span></a></footer>
+        </div>
+      </article>
+      {% empty %}
+      <div class="teams-empty"><span class="material-symbols-outlined">diversity_3</span><h3>Perjalanan timmu dimulai di sini</h3><p>Proyek yang kamu buat atau ikuti akan terkumpul di halaman ini.</p><a class="btn btn-primary btn-sm" href="{% url 'project-list' %}">Jelajahi proyek</a></div>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  {% if selected_tab != 'projects' %}
+  <section class="teams-section teams-opportunities" aria-labelledby="my-opportunities-title">
+    <div class="teams-section-heading"><div><span class="eyebrow">RIWAYAT PENGAJUAN</span><h2 id="my-opportunities-title">Lomba & Peluang yang Saya Ikuti</h2><p>Status diambil dari pengajuan peluang milik akunmu.</p></div><a class="teams-view-all" href="{% url 'my-applications' %}">Semua lamaran <span class="material-symbols-outlined">arrow_forward</span></a></div>
+    <div class="teams-application-list">
+      {% for application in applications %}
+      <article class="teams-application-row"><span class="teams-application-icon"><span class="material-symbols-outlined">emoji_events</span></span><div class="teams-application-info"><span class="eyebrow">{{ application.opportunity.get_category_display }}</span><h3><a href="{% url 'opportunity-detail' application.opportunity.slug %}">{{ application.opportunity.title }}</a></h3><p>{{ application.opportunity.organization }} · Diajukan {{ application.created_at|date:"j M Y" }}</p></div><span class="teams-application-status teams-application-{{ application.status }}">{{ application.get_status_display }}</span><a class="teams-row-arrow" href="{% url 'opportunity-detail' application.opportunity.slug %}" aria-label="Lihat peluang"><span class="material-symbols-outlined">arrow_outward</span></a></article>
+      {% empty %}
+      <div class="teams-empty teams-empty-wide"><span class="material-symbols-outlined">confirmation_number</span><h3>Belum ada pengajuan peluang</h3><p>Peluang yang kamu ajukan akan muncul di sini beserta status terbarunya.</p><a class="btn btn-secondary btn-sm" href="{% url 'opportunity-list' %}">Temukan peluang</a></div>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+</section>
+{% endblock %}

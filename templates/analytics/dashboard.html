@@ -298,7 +298,7 @@
             <div style="font-size:11.5px; font-weight:600; color:var(--text-subtle); text-transform:uppercase;">Keahlian Dominan:</div>
             <div class="skill-tags" style="margin-top:4px;">
               {% for s in cluster.dominant_skills %}
-              <span class="skill-tag">{{ s.skill }}</span>
+              <span class="skill-tag">{{ s.skill }} · {{ s.member_share_pct }}% anggota</span>
               {% empty %}
               <span class="skill-tag" style="color:var(--text-subtle);">Umum</span>
               {% endfor %}

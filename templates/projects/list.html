@@ -4,14 +4,14 @@
 {% block title %}Proyek & Kolaborasi · COLLAB HUB{% endblock %}
 
 {% block content %}
-<div class="page-header">
+<div class="page-header page-header-featured page-header-projects">
   <div class="page-header-copy">
     <span class="eyebrow">WORKSPACE KOLABORASI</span>
     <h1 class="page-title">Proyek & Kolaborasi</h1>
     <p class="page-description">
       Temukan rekan, bentuk tim, dan wujudkan penelitian atau proyek bersama.
     </p>
-    {% if user.is_authenticated %}<p class="page-description">Skor proyek memakai 65% kebutuhan skill berbobot wajib/opsional dan 35% relevansi topik. Cakupan tim dan skill gap ditampilkan terpisah; angka bukan peluang keberhasilan.</p>{% endif %}
+    {% if user.is_authenticated %}<p class="page-description">Skor kecocokan profil dihitung dari skill yang kamu miliki: kebutuhan wajib berbobot 1 dan opsional 0,5. Level kemampuan dan kemiripan teks tidak dihitung; cakupan kebutuhan tim ditampilkan terpisah.</p>{% endif %}
   </div>
   <div class="page-header-actions">
     <a class="btn btn-secondary btn-sm" href="{% url 'project-requests' %}">
@@ -49,9 +49,9 @@
   <div class="project-card">
     <div class="project-card-header">
       <span class="badge badge-student">{{ project.category|default:"Inisiatif Riset" }}</span>
-      <span class="project-code-badge">{{ project.get_status_display }}</span>
+      <span class="project-code-badge project-status-{{ project.status }}">{{ project.get_status_display }}</span>
     </div>
-    {% if user.is_authenticated %}{% if project.matching.personalized %}<p class="synergy-score-pill">{{ project.matching.score_pct }}% cocok untukmu · {{ project.matching.team_coverage_pct }}% kebutuhan tim terpenuhi</p>{% else %}<p class="skill-tag">Lengkapi profil untuk melihat kecocokan personal</p>{% endif %}{% endif %}
+    {% if user.is_authenticated %}{% if project.matching.personal_match_available %}<p class="synergy-score-pill">{{ project.matching.score_pct|floatformat:0 }}% skill cocok untukmu · {{ project.matching.team_coverage_pct|floatformat:0 }}% kebutuhan tim terpenuhi</p>{% elif project.matching.personalized %}<p class="skill-tag">Proyek belum mencantumkan kebutuhan skill</p>{% else %}<p class="skill-tag">Tambahkan skill pada profil untuk melihat kecocokan</p>{% endif %}{% endif %}
 
     <h3 class="project-title">
       <a href="{% url 'project-detail' project.slug %}">{{ project.title }}</a>

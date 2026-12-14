@@ -4,6 +4,88 @@
    ========================================================================== */
 
 document.addEventListener("DOMContentLoaded", () => {
+  const appShell = document.querySelector(".app-shell:not(.public-shell)");
+  const sidebarToggle = document.querySelector(".sidebar-toggle");
+  const sidebarScrim = document.querySelector(".sidebar-scrim");
+  const sidebar = document.querySelector("#app-sidebar");
+  if (appShell && sidebarToggle && sidebar && sidebarScrim) {
+    const syncVisibilityToggle = () => {
+      const hidden = appShell.classList.contains("sidebar-hidden");
+      sidebar.inert = hidden;
+      sidebar.setAttribute("aria-hidden", String(hidden));
+      sidebarToggle.setAttribute("aria-expanded", String(!hidden));
+      sidebarToggle.setAttribute("aria-label", hidden ? "Tampilkan sidebar" : "Sembunyikan sidebar");
+      sidebarToggle.title = hidden ? "Tampilkan sidebar" : "Sembunyikan sidebar";
+      const icon = sidebarToggle.querySelector(".material-symbols-outlined");
+      if (icon) icon.textContent = hidden ? "left_panel_open" : "left_panel_close";
+    };
+    try {
+      localStorage.removeItem("collab-hub-sidebar-collapsed");
+      if (localStorage.getItem("collab-hub-sidebar-hidden") === "true") {
+        appShell.classList.add("sidebar-hidden");
+      }
+    } catch (_) { /* Sidebar remains usable when storage is unavailable. */ }
+    syncVisibilityToggle();
+    if (window.matchMedia("(max-width: 900px)").matches) {
+      sidebarToggle.setAttribute("aria-expanded", "false");
+      sidebarToggle.setAttribute("aria-label", "Buka navigasi");
+      sidebarToggle.title = "Buka navigasi";
+      const icon = sidebarToggle.querySelector(".material-symbols-outlined");
+      if (icon) icon.textContent = "menu";
+    }
+    sidebar.querySelectorAll(".nav-item").forEach(item => {
+      const label = item.querySelector("span:not(.material-symbols-outlined)")?.textContent.trim();
+      if (label) item.title = label;
+    });
+    const closeMobileSidebar = () => {
+      appShell.classList.remove("sidebar-mobile-open");
+      sidebarScrim.hidden = true;
+      sidebar.inert = true;
+      sidebar.setAttribute("aria-hidden", "true");
+      sidebarToggle.setAttribute("aria-expanded", "false");
+      sidebarToggle.setAttribute("aria-label", "Buka navigasi");
+      sidebarToggle.title = "Buka navigasi";
+      const icon = sidebarToggle.querySelector(".material-symbols-outlined");
+      if (icon) icon.textContent = "menu";
+    };
+    sidebarToggle.addEventListener("click", () => {
+      if (window.matchMedia("(max-width: 900px)").matches) {
+      sidebar.inert = true;
+      sidebar.setAttribute("aria-hidden", "true");
+        const open = appShell.classList.toggle("sidebar-mobile-open");
+        sidebarScrim.hidden = !open;
+        sidebar.inert = !open;
+        sidebar.setAttribute("aria-hidden", String(!open));
+        sidebarToggle.setAttribute("aria-expanded", String(open));
+        sidebarToggle.setAttribute("aria-label", open ? "Tutup navigasi" : "Buka navigasi");
+        sidebarToggle.title = open ? "Tutup navigasi" : "Buka navigasi";
+        const icon = sidebarToggle.querySelector(".material-symbols-outlined");
+        if (icon) icon.textContent = open ? "close" : "menu";
+        if (open) sidebar.querySelector("a")?.focus();
+      } else {
+        const hidden = appShell.classList.toggle("sidebar-hidden");
+        syncVisibilityToggle();
+        try { localStorage.setItem("collab-hub-sidebar-hidden", String(hidden)); } catch (_) { /* Ignore unavailable storage. */ }
+      }
+    });
+    sidebarScrim.addEventListener("click", () => {
+      closeMobileSidebar();
+      sidebarToggle.focus();
+    });
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && appShell.classList.contains("sidebar-mobile-open")) {
+        closeMobileSidebar();
+        sidebarToggle.focus();
+      }
+    });
+    window.addEventListener("resize", () => {
+      if (!window.matchMedia("(max-width: 900px)").matches) {
+        closeMobileSidebar();
+        syncVisibilityToggle();
+      }
+    });
+  }
+
   // Closeable alert messages
   document.querySelectorAll(".alert-message").forEach(alert => {
     alert.addEventListener("click", (e) => {

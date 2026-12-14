@@ -2,9 +2,6 @@ from apps.profiles.models import Profile
 from apps.projects.models import CollaborationRequest, Project, ProjectMember
 from apps.skills.models import UserSkill
 
-PROFICIENCY_WEIGHT = {"beginner": 0.4, "intermediate": 0.65, "advanced": 0.85, "expert": 1.0}
-
-
 def team_match(project, actor, limit=5):
     if project.status not in (Project.Status.PLANNING, Project.Status.ACTIVE):
         return {"available": False, "reason": "Proyek ini tidak menerima anggota baru.", "candidates": [], "covered": [], "missing": [], "coverage_pct": None, "initial_coverage_pct": None, "vacancies": 0}
@@ -29,9 +26,9 @@ def team_match(project, actor, limit=5):
     pool = []
     for profile in eligible:
         user_skills = list(profile.user.user_skills.all())
-        skill_weights = {item.skill.normalized_name: PROFICIENCY_WEIGHT[item.proficiency] for item in user_skills}
-        if skill_weights:
-            pool.append({"user": profile.user, "skills": skill_weights, "skill_names": [item.skill.name for item in user_skills]})
+        skill_names = {item.skill.normalized_name for item in user_skills}
+        if skill_names:
+            pool.append({"user": profile.user, "skills": skill_names, "skill_names": [item.skill.name for item in user_skills]})
 
     selected, remaining = [], set(missing_keys)
     while remaining and len(selected) < min(vacancy, limit) and pool:
@@ -40,14 +37,12 @@ def team_match(project, actor, limit=5):
             gained = remaining.intersection(candidate["skills"])
             if not gained:
                 continue
-            weighted_gain = sum(candidate["skills"][name] for name in gained)
-            diversity = len(set(candidate["skills"]) - existing_skill_names) / max(1, len(candidate["skills"]))
-            score = 0.85 * weighted_gain / len(required_names) + 0.15 * diversity
-            ranked.append((score, len(gained), candidate["user"].get_full_name().casefold() or candidate["user"].username.casefold(), candidate, gained))
+            score = len(gained) / len(required_names)
+            ranked.append((len(gained), candidate["user"].get_full_name().casefold() or candidate["user"].username.casefold(), candidate, gained, score))
         if not ranked:
             break
-        ranked.sort(key=lambda item: (-item[0], -item[1], item[2]))
-        score, _, _, best, gained = ranked[0]
+        ranked.sort(key=lambda item: (-item[0], item[1]))
+        _, _, best, gained, score = ranked[0]
         before = len(required_names) - len(remaining)
         remaining -= gained
         after_coverage = (len(required_names) - len(remaining)) / len(required_names)
@@ -55,4 +50,4 @@ def team_match(project, actor, limit=5):
         pool.remove(best)
 
     missing = sorted(required_names[name] for name in remaining)
-    return {"available": True, "reason": "Pemilihan greedy berulang memaksimalkan skill yang belum tercakup dan mempertimbangkan tingkat kemampuan serta keterampilan tambahan. Permintaan pending memakai slot kapasitas namun tidak dihitung sebagai skill tim. Rekomendasi tidak menambah anggota secara otomatis.", "candidates": selected, "covered": covered, "missing": missing, "coverage_pct": round((len(required_names) - len(remaining)) / len(required_names) * 100, 1), "initial_coverage_pct": round(initial_coverage * 100, 1), "member_count": len(members), "pending_count": len(pending_requests), "vacancies": vacancy}
+    return {"available": True, "reason": "Kandidat diurutkan berdasarkan jumlah skill yang menutup kebutuhan tim yang belum terpenuhi. Level kemampuan tidak memengaruhi urutan atau skor; permintaan pending memakai slot kapasitas tetapi tidak dihitung sebagai skill tim. Rekomendasi tidak menambah anggota secara otomatis.", "candidates": selected, "covered": covered, "missing": missing, "coverage_pct": round((len(required_names) - len(remaining)) / len(required_names) * 100, 1), "initial_coverage_pct": round(initial_coverage * 100, 1), "member_count": len(members), "pending_count": len(pending_requests), "vacancies": vacancy}

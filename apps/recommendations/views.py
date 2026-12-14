@@ -39,11 +39,13 @@ def recommendations(request):
         project = item["project"]
         recommendation_items.append({
             "kind": "project", "category_key": "project", "category_label": "Proyek & Kolaborasi",
-            "object": project, "score_pct": item["score_pct"], "sort_score": item["score"] or 0,
+            "object": project, "score_pct": item["team_score_pct"], "sort_score": item["team_score"] or 0,
             "team_score_pct": item["team_score_pct"], "matched_skills": item["matched_skills"],
             "missing_skills": item["missing_skills"], "team_covered": item["team_covered"],
             "team_missing": item["team_missing"], "contributes": item["contributes"],
             "team_coverage_pct": item["team_coverage_pct"], "vacancies": item["vacancies"],
+            "team_match_available": item["team_match_available"],
+            "personalized": item["personalized"],
             "member_count": item["member_count"], "pending_count": item["pending_count"],
             "rank": item["rank"], "reasons": item["reasons"], "team_score": item["team_score"],
         })
@@ -52,7 +54,8 @@ def recommendations(request):
         category_key, category_label = category_groups.get(opportunity.category, (opportunity.category, opportunity.get_category_display()))
         recommendation_items.append({
             "kind": "opportunity", "category_key": category_key, "category_label": category_label,
-            "object": opportunity, "score_pct": item["score_pct"], "sort_score": item["score"],
+            "object": opportunity, "score_pct": item["score_pct"], "sort_score": item["score"] or 0,
+            "match_available": item["match_available"], "personalized": item["personalized"],
             "matched_skills": item["matched_skills"], "missing_skills": item["missing_skills"],
             "rank": item["rank"], "reasons": item["reasons"],
         })
@@ -80,7 +83,7 @@ def recommendations(request):
     for item in recommendation_page.object_list:
         if item["kind"] == "project":
             project = item["object"]
-            RecommendationEvent.objects.create(user=request.user, target_kind=RecommendationEvent.TargetKind.PROJECT, target_id=project.pk, target_label=project.title, target_url=f"/projects/{project.slug}/", rank=item["rank"], score=item["team_score"], reasons=item["reasons"])
+            RecommendationEvent.objects.create(user=request.user, target_kind=RecommendationEvent.TargetKind.PROJECT, target_id=project.pk, target_label=project.title, target_url=f"/projects/{project.slug}/", rank=item["rank"], score=item["team_score"], reasons=item["reasons"], feature_version="team-skill-coverage-v2")
         else:
             opportunity = item["object"]
             event = RecommendationEvent.objects.create(user=request.user, target_kind=RecommendationEvent.TargetKind.OPPORTUNITY, target_id=opportunity.pk, target_label=opportunity.title, target_url=f"/opportunities/{opportunity.slug}/", rank=item["rank"], score=item["sort_score"], reasons=item["reasons"])

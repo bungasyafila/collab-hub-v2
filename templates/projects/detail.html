@@ -60,9 +60,10 @@
 
     {% if matching %}
     <div class="card">
-      {% if matching.personalized %}
-      <h3 style="font-size:16px;font-weight:700;margin:0 0 10px;">Kecocokan kamu dengan tim: {{ matching.team_score_pct }}%</h3>
+      {% if matching.personalized and matching.team_match_available %}
+      <h3 style="font-size:16px;font-weight:700;margin:0 0 10px;">Kecocokan kamu dengan tim: {{ matching.team_score_pct|floatformat:0 }}%</h3>
       <p style="font-size:13px;color:var(--text-muted);">Tim memenuhi {{ matching.team_coverage_pct }}% kebutuhan skill terdaftar. Jika bergabung, cakupan diperkirakan menjadi {{ matching.team_coverage_after_pct }}%.</p>
+      {% elif matching.personalized %}<h3 style="font-size:16px;font-weight:700;margin:0 0 10px;">Kecocokan tim belum tersedia</h3><p>Proyek ini belum mencantumkan kebutuhan skill secara terstruktur.</p>
       {% else %}<h3 style="font-size:16px;font-weight:700;margin:0 0 10px;">Evaluasi komposisi tim</h3><p>Tim memenuhi {{ matching.team_coverage_pct }}% kebutuhan skill. <a href="{% url 'profile-edit' %}">Lengkapi profil</a> untuk melihat kecocokan personal.</p>{% endif %}
       {% if matching.contributes %}<p style="font-size:13px;"><strong>Kontribusimu:</strong> {{ matching.contributes|join:", " }}</p>{% endif %}
       {% if matching.missing_skills %}<p style="font-size:13px;"><strong>Skill yang belum tercantum di profilmu:</strong> {{ matching.missing_skills|join:", " }}</p>{% endif %}

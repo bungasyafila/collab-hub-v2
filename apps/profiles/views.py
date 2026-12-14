@@ -31,9 +31,9 @@ def public_profile(request, user_id):
 
 
 def people_search(request):
-    users = User.objects.select_related("profile").prefetch_related("user_skills__skill").filter(profile__visibility=Profile.Visibility.PUBLIC)
+    users = User.objects.select_related("profile").prefetch_related("user_skills__skill", "portfolio_items").filter(profile__visibility=Profile.Visibility.PUBLIC)
     if request.user.is_authenticated:
-        users = User.objects.select_related("profile").prefetch_related("user_skills__skill").filter(Q(profile__visibility__in=[Profile.Visibility.PUBLIC, Profile.Visibility.MEMBERS]) | Q(pk=request.user.pk))
+        users = User.objects.select_related("profile").prefetch_related("user_skills__skill", "portfolio_items").filter(Q(profile__visibility__in=[Profile.Visibility.PUBLIC, Profile.Visibility.MEMBERS]) | Q(pk=request.user.pk))
     query = request.GET.get("q", "").strip()
     role = request.GET.get("role", "")
     skill_id = request.GET.get("skill", "")

@@ -6,6 +6,7 @@ def navigation_counts(request):
         "people": {"people-search", "public-profile"},
         "opportunities": {"opportunity-list", "opportunity-detail", "opportunity-create", "opportunity-edit", "opportunity-delete", "saved-opportunities", "my-applications", "application-withdraw", "manage-applications"},
         "projects": {"project-list", "project-detail", "project-create", "project-edit", "project-delete", "project-requests", "task-add", "task-status", "member-remove", "team-matching"},
+        "teams": {"my-teams"},
         "messages": {"inbox", "conversation-detail", "message-start", "group-conversation-create"},
         "recommendations": {"recommendations"},
         "analytics": {"analytics-dashboard", "analytics-run-clustering", "analytics-export-skills"},

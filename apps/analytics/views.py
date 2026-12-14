@@ -58,7 +58,7 @@ def team_matching(request, project_slug):
         return HttpResponseForbidden("Hanya pemilik dan anggota proyek yang dapat melihat kandidat tim.")
     result = team_match(project, actor=request.user)
     ModelRun.objects.create(
-        algorithm="Greedy complementary team matching", feature_version="team-coverage-v1",
+        algorithm="Greedy complementary team matching", feature_version="team-skill-coverage-v2",
         status=ModelRun.Status.SUCCEEDED if result["available"] else ModelRun.Status.INSUFFICIENT_DATA,
         parameters={"project_id": project.pk, "candidate_limit": 5},
         metrics={"coverage_pct": result.get("coverage_pct"), "initial_coverage_pct": result.get("initial_coverage_pct")},

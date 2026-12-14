@@ -33,6 +33,7 @@
 .registration-steps>div.is-current{color:#292820}.registration-steps>div.is-current>span{border-color:#292820;background:#cfe94d;box-shadow:1px 1px 0 #292820}
 .registration-steps>i{width:clamp(12px,3vw,38px);height:1px;flex:1;background:#c9c2b2}
 .registration-card{padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
+.registration-shell .registration-card.card{padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
 .registration-card .form-group{margin-bottom:13px}.registration-card .form-label{display:block;margin-bottom:5px;font-size:11px}
 .registration-card input,.registration-card select,.registration-card textarea{width:100%;min-width:0;min-height:40px;font-size:12px}
 .registration-card .form-help{display:block;margin-top:4px;font-size:9px;line-height:1.45}

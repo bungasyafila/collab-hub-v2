@@ -8,207 +8,135 @@
 {% endblock %}
 
 {% block content %}
-<!-- Content-based research recommendations -->
-<div class="synergy-header-banner">
-  <div>
-    <span class="eyebrow">DATA SCIENCE & SIKLUS RISET</span>
-    <h1 class="page-title" style="font-size: 24px; margin-top: 4px;">Rekomendasi Kolaborasi</h1>
-    <p class="page-description" style="margin-bottom: 0;">
-      Algoritma pencocokan berbasis konten dan kemiripan keahlian komplementer (Cosine Similarity & Greedy Skill Coverage).
-    </p>
-  </div>
-
-  <div class="synergy-selector">
-    <span class="material-symbols-outlined" style="color:var(--cobalt);">psychology</span>
-    <div style="font-size:12.5px;">
-      <div style="font-weight:700; color:var(--text-main);">Model Vektor Sinergi v1</div>
-      <span style="color:var(--text-muted); font-size:11.5px;">Data-driven matching</span>
-    </div>
-  </div>
-</div>
-
-<section class="recommendation-section" aria-labelledby="recommendation-list-title">
-  <div class="recommendation-list-heading">
-    <div><span class="eyebrow">PELUANG SESUAI PROFILMU</span><h2 id="recommendation-list-title">Rekomendasi untuk Kamu</h2><p>Temukan proyek, peluang akademik, dan kesempatan kolaborasi yang sesuai dengan profil serta keahlianmu.</p></div>
-    <a class="btn btn-secondary btn-sm" href="{% url 'project-list' %}">Jelajahi Semua</a>
-  </div>
-  <form class="recommendation-toolbar" method="get" aria-label="Filter rekomendasi">
-    <div class="recommendation-filters" aria-label="Kategori rekomendasi">
-      <a class="recommendation-filter{% if selected_category == 'all' %} is-active{% endif %}" href="?category=all&sort={{ selected_sort }}">Semua</a>
-      {% for option in category_options %}<a class="recommendation-filter{% if selected_category == option.key %} is-active{% endif %}" href="?category={{ option.key }}&sort={{ selected_sort }}">{{ option.label }}</a>{% endfor %}
-    </div>
-    <label class="recommendation-sort">Urutkan
-      <select name="sort" onchange="this.form.submit()">
-        <option value="relevant"{% if selected_sort == 'relevant' %} selected{% endif %}>Paling Relevan</option>
-        <option value="deadline"{% if selected_sort == 'deadline' %} selected{% endif %}>Deadline Terdekat</option>
-        <option value="newest"{% if selected_sort == 'newest' %} selected{% endif %}>Terbaru</option>
-      </select>
-      <input type="hidden" name="category" value="{{ selected_category }}">
-    </label>
-  </form>
-
-  {% if recommendation_page.object_list %}
-  <div class="recommendation-grid">
-    {% for item in recommendation_page %}
-    <article class="recommendation-card">
-      <div class="recommendation-card-top"><span class="recommendation-category{% if item.kind == 'project' %} is-project{% endif %}">{{ item.category_label }}</span><span class="recommendation-match"><strong>{{ item.score_pct|default:0|floatformat:0 }}%</strong><small>Kecocokan Profil</small></span></div>
-      {% if item.kind == 'project' %}
-        <div class="recommendation-status-row"><span class="recommendation-status">{{ item.object.get_status_display }}</span><span class="recommendation-capacity">{{ item.member_count }} anggota{% if item.pending_count %} · {{ item.pending_count }} permintaan{% endif %}{% if not item.object.max_members %} · Menerima anggota{% elif item.vacancies %} · {{ item.vacancies }} slot tersedia{% else %} · Tim penuh{% endif %}</span></div>
-        <h3><a href="{% url 'project-detail' item.object.slug %}">{{ item.object.title }}</a></h3><p class="recommendation-description">{{ item.object.description|default:"Proyek kolaborasi yang sedang mencari kontribusi sesuai kebutuhan tim."|truncatechars:150 }}</p>
-        {% if item.matched_skills %}<div class="recommendation-skill-group"><strong>Skill relevan</strong><div class="skill-tags">{% for skill in item.matched_skills|slice:":5" %}<span class="skill-tag is-match">{{ skill }}</span>{% endfor %}</div></div>{% endif %}
-        <div class="recommendation-team"><strong>Kontribusi Skill terhadap Tim</strong><p>{% if item.contributes %}Keahlianmu dapat membantu tim pada: {{ item.contributes|join:", " }}.{% else %}Keahlianmu melengkapi kebutuhan tim melalui kecocokan topik dan profil.{% endif %}</p><span>{{ item.team_score_pct|default:0|floatformat:0 }}% kecocokan kontribusi · cakupan tim saat ini {{ item.team_coverage_pct|floatformat:0 }}%</span>
-          {% if item.team_covered %}<small>Sudah dimiliki tim: {{ item.team_covered|join:", " }}</small>{% endif %}{% if item.team_missing %}<small class="needs-attention">Masih dibutuhkan: {{ item.team_missing|join:", " }}</small>{% endif %}
-        </div>
-        <a class="btn btn-primary btn-sm recommendation-action" href="{% url 'project-detail' item.object.slug %}">{% if item.vacancies %}Lihat Detail & Gabung{% else %}Lihat Detail{% endif %}</a>
-      {% else %}
-        <h3><a href="{{ item.detail_url }}">{{ item.object.title }}</a></h3><p class="recommendation-organizer">{{ item.object.organization }}{% if item.object.deadline %} · Deadline {{ item.object.deadline|date:"j M Y" }}{% endif %}</p><p class="recommendation-description">{{ item.object.summary|truncatechars:150 }}</p>
-        {% if item.matched_skills or item.missing_skills %}<div class="skill-tags">{% for skill in item.matched_skills|slice:":5" %}<span class="skill-tag is-match">{{ skill }}</span>{% endfor %}{% for skill in item.missing_skills|slice:":3" %}<span class="skill-tag is-needed">Perlu: {{ skill }}</span>{% endfor %}</div>{% endif %}
-        <div class="recommendation-card-footer"><form method="post" class="recommendation-feedback">{% csrf_token %}<input type="hidden" name="event_id" value="{{ item.event_id }}"><span>Relevan?</span><button class="btn btn-ghost btn-sm" name="relevant" value="yes" type="submit" title="Sesuai">👍</button><button class="btn btn-ghost btn-sm" name="relevant" value="no" type="submit" title="Kurang sesuai">👎</button></form><a class="btn btn-primary btn-sm" href="{{ item.detail_url }}">Detail</a></div>
-      {% endif %}
-    </article>
-    {% endfor %}
-  </div>
-  {% if recommendation_page.has_other_pages %}<nav class="recommendation-pagination" aria-label="Halaman rekomendasi">{% if recommendation_page.has_previous %}<a href="?category={{ selected_category }}&sort={{ selected_sort }}&page={{ recommendation_page.previous_page_number }}">Sebelumnya</a>{% endif %}<span>Halaman {{ recommendation_page.number }} dari {{ recommendation_page.paginator.num_pages }}</span>{% if recommendation_page.has_next %}<a href="?category={{ selected_category }}&sort={{ selected_sort }}&page={{ recommendation_page.next_page_number }}">Berikutnya</a>{% endif %}</nav>{% endif %}
-  {% else %}
-  <div class="recommendation-empty"><span class="material-symbols-outlined">auto_awesome</span><h3>{% if selected_category != 'all' %}Belum ada rekomendasi pada kategori ini{% else %}Rekomendasi belum tersedia{% endif %}</h3><p>{% if not project_result.available and not opportunity_result.available %}{{ project_result.reason }} {{ opportunity_result.reason }}{% else %}Coba kategori lain atau lengkapi profil dan keterampilanmu agar sistem dapat menemukan kesempatan yang lebih sesuai.{% endif %}</p><a class="btn btn-secondary btn-sm" href="{% url 'profile-edit' %}">Lengkapi Profil</a></div>
-  {% endif %}
-</section>
-
-<!-- Section: Complementary Co-Investigators / Peers (Stitch Recommended Co-Investigators Reference) -->
-<div style="margin-bottom: 36px;">
-  <div class="page-header">
-    <div class="page-header-copy">
-      <span class="eyebrow">REKOMENDASI REKAN</span>
-      <h2 class="page-title" style="font-size: 20px;">Calon Rekan Kolaborasi Komplementer</h2>
-      <p class="page-description">{{ people_result.reason }}</p>
-    </div>
-    <a class="btn btn-secondary btn-sm" href="{% url 'people-search' %}">
-      <span>Cari Civitas</span>
-      <span class="material-symbols-outlined">arrow_forward</span>
-    </a>
-  </div>
-
-  {% if people_result.available %}
-  <div class="cards-grid">
-    {% for item in people_result.items %}
-    <div class="synergy-card">
-      <div class="synergy-card-top">
-        <div class="synergy-researcher-info">
-          <div class="synergy-avatar">
-            {{ item.user.first_name|default:item.user.username|slice:":1"|upper }}
-          </div>
-          <div>
-            <h3 class="synergy-name">
-              <a href="{% url 'public-profile' item.user.pk %}">{{ item.user.get_full_name|default:item.user.username }}</a>
-            </h3>
-            <span class="synergy-affiliation">
-              {{ item.user.field_of_study|default:"Akademisi" }}{% if item.user.institution %} · {{ item.user.institution }}{% endif %}
-            </span>
-          </div>
-        </div>
-
-        <span class="synergy-score-pill">{{ item.score_pct }}% Sinergi</span>
-      </div>
-
-      {% if item.complementary_skills %}
-      <div>
-        <span style="font-size:11.5px; font-weight:700; text-transform:uppercase; color:var(--text-subtle);">Keahlian Pelengkap:</span>
-        <div class="skill-tags" style="margin-top:6px;">
-          {% for skill in item.complementary_skills|slice:":4" %}
-          <span class="skill-tag" style="background-color:var(--cobalt-tint); border-color:var(--cobalt-border); color:var(--cobalt);">
-            + {{ skill }}
-          </span>
-          {% endfor %}
-        </div>
-      </div>
-      {% endif %}
-
-      <div class="synergy-breakdown-box">
-        {% for reason in item.reasons %}
-        <div>• {{ reason }}</div>
-        {% endfor %}
-      </div>
-
-      <div class="opportunity-meta-row">
-        <a class="btn btn-secondary btn-sm" href="{% url 'public-profile' item.user.pk %}">Profil</a>
-        <form method="post" action="{% url 'message-start' %}">
-          {% csrf_token %}
-          <input type="hidden" name="user_id" value="{{ item.user.pk }}">
-          <button class="btn btn-primary btn-sm" type="submit">
-            <span class="material-symbols-outlined" style="font-size:15px;">chat</span>
-            <span>Ajak Kolaborasi</span>
-          </button>
-        </form>
+<main class="recommendations-page">
+  <header class="recommendation-hero">
+    <div class="recommendation-hero-copy">
+      <span class="recommendation-overline"><span class="material-symbols-outlined" aria-hidden="true">flare</span>Ruang kolaborasi yang dipersonalisasi</span>
+      <h1>Temukan kecocokan.<br><span>Mulai sesuatu bersama.</span></h1>
+      <p>Rekomendasi disusun dari keahlian, kebutuhan tim, dan relevansi bidang. Setiap skor membantu membandingkan kecocokan—bukan menjanjikan hasil.</p>
+      <div class="recommendation-hero-foot">
+        <span class="recommendation-model-mark"><span class="material-symbols-outlined" aria-hidden="true">psychology</span></span>
+        <span><strong>Skor yang transparan</strong><small>Skill · bidang · kontribusi tim</small></span>
       </div>
     </div>
-    {% endfor %}
-  </div>
-  {% else %}
-  <div class="empty-state">
-    <div class="empty-state-icon">
-      <span class="material-symbols-outlined">group</span>
+    <div class="recommendation-hero-art" aria-hidden="true">
+      <span class="recommendation-art-index">CH / MATCHING</span>
+      <svg viewBox="0 0 360 240" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M76 155 154 78l77 82 58-65M76 155l96 25 59-20M154 78l18 102m59-20 58-65" stroke="#292820" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M86 62h46v31H86zM215 43h56v40h-56zM49 143h54v40H49zM154 169h40v34h-40zM278 79h30v30h-30z" fill="#fffdf7" stroke="#292820" stroke-width="2"/>
+        <circle cx="154" cy="78" r="14" fill="#cfe94d" stroke="#292820" stroke-width="2"/>
+        <circle cx="231" cy="160" r="17" fill="#e5eaff" stroke="#292820" stroke-width="2"/>
+        <circle cx="76" cy="155" r="8" fill="#f18464" stroke="#292820" stroke-width="2"/>
+        <path d="M104 66h12m-12 8h20m104-18h18m-18 9h32M164 181h15" stroke="#292820" stroke-width="2" stroke-linecap="round"/>
+        <path d="m314 150 5 10 11 1-8 7 2 11-10-5-9 5 2-11-8-7 11-1 4-10Z" fill="#e8ddf7" stroke="#292820" stroke-width="2" stroke-linejoin="round"/>
+        <circle cx="113" cy="208" r="4" fill="#3157ef"/><circle cx="40" cy="83" r="4" fill="#cfe94d"/><circle cx="293" cy="205" r="5" fill="#f18464"/>
+      </svg>
+      <span class="recommendation-art-note">Keahlian berbeda.<br>Tujuan yang bertemu.</span>
     </div>
-    <h4 class="empty-state-title">Rekomendasi Rekan Belum Cukup Data</h4>
-    <p class="empty-state-desc">{{ people_result.reason }}</p>
-  </div>
-  {% endif %}
-</div>
+  </header>
 
-<!-- Section: Skill Gap Analysis & Opportunities Needing Skills -->
-<div class="admin-grid-layout" style="margin-bottom: 24px;">
-  <!-- Skill Match Comparison -->
-  <div class="card">
-    <h3 style="font-size:16px; font-weight:700; margin-bottom:14px; display:flex; align-items:center; gap:8px;">
-      <span class="material-symbols-outlined" style="color:var(--cobalt);">checklist</span>
-      <span>Cakupan Keterampilan Anda</span>
-    </h3>
-
-    <div style="display:flex; flex-direction:column; gap:14px;">
-      {% for item in skill_match_items %}
-      <div style="padding:12px; background-color:var(--surface-subtle); border-radius:var(--radius-md); border:1px solid var(--border-subtle);">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-          <strong style="font-size:13.5px;"><a href="{{ item.detail_url }}">{{ item.opportunity.title }}</a></strong>
-          <span class="badge badge-student">{{ item.skill_match_pct }}%</span>
-        </div>
-        <div class="project-progress-bar" style="margin:6px 0 8px;">
-          <div class="project-progress-fill" style="width:{{ item.skill_match_pct }}%;"></div>
-        </div>
-        <div style="font-size:12px; color:var(--text-muted);">
-          {{ item.matched_skills|length }} dari {{ item.required_skills|length }} kebutuhan skill terdaftar pada profil Anda.
-        </div>
-      </div>
-      {% empty %}
-      <div class="empty-state" style="padding:20px;">
-        <span style="font-size:12.5px; color:var(--text-subtle);">Belum ada perbandingan skill terstruktur.</span>
-      </div>
-      {% endfor %}
+  <section class="recommendation-section" aria-labelledby="recommendation-list-title">
+    <div class="recommendation-list-heading">
+      <div><span class="recommendation-section-kicker">PILIHAN BERDASARKAN PROFIL</span><h2 id="recommendation-list-title">Rekomendasi untuk Kamu</h2><p>Periksa alasan kecocokan, kebutuhan yang belum terpenuhi, dan langkah berikutnya.</p></div>
+      <a class="recommendation-explore-link" href="{% url 'project-list' %}">Jelajahi semua <span class="material-symbols-outlined" aria-hidden="true">arrow_outward</span></a>
     </div>
-  </div>
 
-  <!-- Skill Gap Development -->
-  <div class="card">
-    <h3 style="font-size:16px; font-weight:700; margin-bottom:14px; display:flex; align-items:center; gap:8px;">
-      <span class="material-symbols-outlined" style="color:var(--warning);">trending_up</span>
-      <span>Skill Potensial untuk Dikembangkan</span>
-    </h3>
+    <form class="recommendation-toolbar" method="get" aria-label="Filter rekomendasi">
+      <div class="recommendation-filters" aria-label="Kategori rekomendasi">
+        <a class="recommendation-filter{% if selected_category == 'all' %} is-active{% endif %}" href="?category=all&sort={{ selected_sort }}">Semua</a>
+        {% for option in category_options %}<a class="recommendation-filter{% if selected_category == option.key %} is-active{% endif %}" href="?category={{ option.key }}&sort={{ selected_sort }}">{{ option.label }}</a>{% endfor %}
+      </div>
+      <label class="recommendation-sort"><span class="material-symbols-outlined" aria-hidden="true">swap_vert</span><span>Urutkan</span>
+        <select name="sort" onchange="this.form.submit()">
+          <option value="relevant"{% if selected_sort == 'relevant' %} selected{% endif %}>Paling relevan</option>
+          <option value="deadline"{% if selected_sort == 'deadline' %} selected{% endif %}>Tenggat terdekat</option>
+          <option value="newest"{% if selected_sort == 'newest' %} selected{% endif %}>Terbaru</option>
+        </select>
+        <input type="hidden" name="category" value="{{ selected_category }}">
+      </label>
+    </form>
 
-    <div style="display:flex; flex-direction:column; gap:10px;">
-      {% for row in skill_gap_rows %}
-      <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 12px; background-color:var(--surface-subtle); border-radius:var(--radius-md); border:1px solid var(--border-subtle);">
-        <div>
-          <div style="font-weight:700; font-size:13px; color:var(--text-main);">{{ row.name }}</div>
-          <span style="font-size:11.5px; color:var(--text-muted);">Dibutuhkan pada {{ row.opportunity_count }} peluang rekomendasi</span>
+    {% if recommendation_page.object_list %}
+    <div class="recommendation-grid">
+      {% for item in recommendation_page %}
+      <article class="recommendation-card{% if item.kind == 'project' %} recommendation-project-card{% else %} recommendation-opportunity-card{% endif %}">
+        <div class="recommendation-card-top">
+          <span class="recommendation-category{% if item.kind == 'project' %} is-project{% endif %}"><span class="material-symbols-outlined" aria-hidden="true">{% if item.kind == 'project' %}science{% else %}workspace_premium{% endif %}</span>{{ item.category_label }}</span>
+          {% if item.kind == 'project' and item.team_match_available %}
+          <div class="recommendation-match"><strong>{{ item.team_score_pct|floatformat:0 }}<small>%</small></strong><span>Kecocokan kamu dengan tim</span><div class="recommendation-match-track" role="progressbar" aria-label="Kecocokan kamu dengan tim" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ item.team_score_pct|floatformat:0 }}"><i style="width:{{ item.team_score_pct|floatformat:0 }}%"></i></div></div>
+          {% elif item.kind == 'project' %}
+          <div class="recommendation-match recommendation-match-unavailable"><strong>—</strong><span>{% if item.personalized %}Skill proyek belum diatur{% else %}Tambahkan skill pada profil{% endif %}</span></div>
+          {% elif item.match_available %}
+          <div class="recommendation-match"><strong>{{ item.score_pct|default:0|floatformat:0 }}<small>%</small></strong><span>Kecocokan profil</span><div class="recommendation-match-track" role="progressbar" aria-label="Skor kecocokan profil" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ item.score_pct|default:0|floatformat:0 }}"><i style="width:{{ item.score_pct|default:0|floatformat:0 }}%"></i></div></div>
+          {% else %}
+          <div class="recommendation-match recommendation-match-unavailable"><strong>—</strong><span>{% if item.personalized %}Peluang belum mencantumkan skill{% else %}Tambahkan skill pada profil{% endif %}</span></div>
+          {% endif %}
         </div>
-        {% if row.skill_id %}
-        <a class="btn btn-secondary btn-sm" href="{% url 'opportunity-list' %}?skill={{ row.skill_id }}" style="height:28px; font-size:11.5px;">Lihat</a>
+
+        {% if item.kind == 'project' %}
+        <div class="recommendation-status-row"><span class="recommendation-status">{{ item.object.get_status_display }}</span><span class="recommendation-capacity"><span class="material-symbols-outlined" aria-hidden="true">groups</span>{{ item.member_count }} anggota{% if item.pending_count %} · {{ item.pending_count }} permintaan{% endif %}{% if not item.object.max_members %} · Kapasitas terbuka{% elif item.vacancies %} · {{ item.vacancies }} slot tersedia{% else %} · Tim penuh{% endif %}</span></div>
+        <h3><a href="{% url 'project-detail' item.object.slug %}">{{ item.object.title }}</a></h3>
+        <p class="recommendation-description">{{ item.object.description|default:"Proyek kolaborasi yang sedang mencari kontribusi sesuai kebutuhan tim."|truncatechars:150 }}</p>
+        {% if item.matched_skills %}<div class="recommendation-skill-group"><strong><span class="material-symbols-outlined" aria-hidden="true">task_alt</span>Keahlian yang cocok</strong><div class="skill-tags">{% for skill in item.matched_skills|slice:":5" %}<span class="skill-tag is-match">{{ skill }}</span>{% endfor %}</div></div>{% endif %}
+        <div class="recommendation-team"><div class="recommendation-team-heading"><strong>Kontribusi untuk tim</strong><span>{{ item.team_coverage_pct|default:0|floatformat:0 }}% cakupan</span></div><div class="recommendation-team-track" role="progressbar" aria-label="Cakupan kebutuhan skill tim" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ item.team_coverage_pct|default:0|floatformat:0 }}"><i style="width:{{ item.team_coverage_pct|default:0|floatformat:0 }}%"></i></div><p>{% if item.contributes %}Keahlianmu dapat membantu: {{ item.contributes|join:", " }}.{% else %}Keahlianmu melengkapi kebutuhan tim melalui kecocokan topik dan profil.{% endif %}</p>{% if item.team_missing %}<small class="needs-attention"><span class="material-symbols-outlined" aria-hidden="true">add_circle</span>Tim masih mencari: {{ item.team_missing|join:", " }}</small>{% endif %}</div>
+        {% if item.reasons %}<ul class="recommendation-reasons" aria-label="Alasan rekomendasi">{% for reason in item.reasons|slice:":2" %}<li><span class="material-symbols-outlined" aria-hidden="true">check</span>{{ reason }}</li>{% endfor %}</ul>{% endif %}
+        <a class="btn btn-primary btn-sm recommendation-action" href="{% url 'project-detail' item.object.slug %}">{% if item.vacancies %}Lihat detail & gabung{% else %}Lihat detail proyek{% endif %}<span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span></a>
+        {% else %}
+        <div class="recommendation-opportunity-meta"><span class="recommendation-organizer"><span class="material-symbols-outlined" aria-hidden="true">domain</span>{{ item.object.organization }}</span>{% if item.object.deadline %}<span class="recommendation-deadline"><span class="material-symbols-outlined" aria-hidden="true">event</span>{{ item.object.deadline|date:"j M Y" }}</span>{% endif %}</div>
+        <h3><a href="{{ item.detail_url }}">{{ item.object.title }}</a></h3>
+        <p class="recommendation-description">{{ item.object.summary|truncatechars:150 }}</p>
+        {% if item.matched_skills or item.missing_skills %}<div class="skill-tags recommendation-opportunity-skills">{% for skill in item.matched_skills|slice:":5" %}<span class="skill-tag is-match">{{ skill }}</span>{% endfor %}{% for skill in item.missing_skills|slice:":3" %}<span class="skill-tag is-needed">Perlu: {{ skill }}</span>{% endfor %}</div>{% endif %}
+        {% if item.reasons %}<ul class="recommendation-reasons" aria-label="Alasan rekomendasi">{% for reason in item.reasons|slice:":2" %}<li><span class="material-symbols-outlined" aria-hidden="true">check</span>{{ reason }}</li>{% endfor %}</ul>{% endif %}
+        <div class="recommendation-card-footer"><form method="post" class="recommendation-feedback">{% csrf_token %}<input type="hidden" name="event_id" value="{{ item.event_id }}"><span>Apakah saran ini relevan?</span><button class="btn btn-ghost btn-sm" name="relevant" value="yes" type="submit" title="Relevan"><span class="material-symbols-outlined" aria-hidden="true">thumb_up</span></button><button class="btn btn-ghost btn-sm" name="relevant" value="no" type="submit" title="Kurang relevan"><span class="material-symbols-outlined" aria-hidden="true">thumb_down</span></button></form><a class="btn btn-primary btn-sm" href="{{ item.detail_url }}">Detail<span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span></a></div>
         {% endif %}
-      </div>
-      {% empty %}
-      <div class="empty-state" style="padding:20px;">
-        <span style="font-size:12.5px; color:var(--text-subtle);">Belum ada kesenjangan skill yang terdeteksi.</span>
-      </div>
+      </article>
       {% endfor %}
     </div>
-  </div>
-</div>
+    {% if recommendation_page.has_other_pages %}<nav class="recommendation-pagination" aria-label="Halaman rekomendasi">{% if recommendation_page.has_previous %}<a href="?category={{ selected_category }}&sort={{ selected_sort }}&page={{ recommendation_page.previous_page_number }}"><span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>Sebelumnya</a>{% endif %}<span>Halaman {{ recommendation_page.number }} dari {{ recommendation_page.paginator.num_pages }}</span>{% if recommendation_page.has_next %}<a href="?category={{ selected_category }}&sort={{ selected_sort }}&page={{ recommendation_page.next_page_number }}">Berikutnya<span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span></a>{% endif %}</nav>{% endif %}
+    {% else %}
+    <div class="recommendation-empty"><span class="recommendation-empty-icon material-symbols-outlined" aria-hidden="true">travel_explore</span><h3>{% if selected_category != 'all' %}Belum ada rekomendasi di kategori ini{% else %}Belum ada kecocokan untuk ditampilkan{% endif %}</h3><p>{% if not project_result.available and not opportunity_result.available %}{{ project_result.reason }} {{ opportunity_result.reason }}{% else %}Coba kategori lain atau lengkapi profil dan keterampilanmu agar kami dapat menemukan peluang yang lebih relevan.{% endif %}</p><a class="btn btn-primary btn-sm" href="{% url 'profile-edit' %}">Lengkapi profil<span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span></a></div>
+    {% endif %}
+  </section>
+
+  <section class="recommendation-people-section" aria-labelledby="recommendation-people-title">
+    <div class="recommendation-subheading"><div><span class="recommendation-section-kicker">KEAHLIAN YANG SALING MELENGKAPI</span><h2 id="recommendation-people-title">Rekan untuk tumbuh bersama</h2><p>{{ people_result.reason }}</p></div><a class="recommendation-explore-link" href="{% url 'people-search' %}">Temukan orang <span class="material-symbols-outlined" aria-hidden="true">arrow_outward</span></a></div>
+    {% if people_result.available %}
+    <div class="recommendation-people-grid">
+      {% for item in people_result.items %}
+      <article class="recommendation-person-card">
+        <div class="recommendation-person-top"><span class="recommendation-person-avatar">{{ item.user.first_name|default:item.user.username|slice:":1"|upper }}</span><span class="recommendation-person-score">{{ item.score_pct|floatformat:0 }}%<small>sinergi</small></span></div>
+        <h3><a href="{% url 'public-profile' item.user.pk %}">{{ item.user.get_full_name|default:item.user.username }}</a></h3>
+        <p class="recommendation-person-affiliation">{{ item.user.field_of_study|default:"Bidang akademik" }}{% if item.user.institution %} · {{ item.user.institution }}{% endif %}</p>
+        {% if item.complementary_skills %}<div class="recommendation-person-skills"><strong>Keahlian pelengkap</strong><div class="skill-tags">{% for skill in item.complementary_skills|slice:":4" %}<span class="skill-tag">+ {{ skill }}</span>{% endfor %}</div></div>{% endif %}
+        <ul class="recommendation-person-reasons">{% for reason in item.reasons|slice:":2" %}<li><span class="material-symbols-outlined" aria-hidden="true">add</span>{{ reason }}</li>{% endfor %}</ul>
+        <div class="recommendation-person-actions"><a class="btn btn-secondary btn-sm" href="{% url 'public-profile' item.user.pk %}">Profil</a><form method="post" action="{% url 'message-start' %}">{% csrf_token %}<input type="hidden" name="user_id" value="{{ item.user.pk }}"><button class="btn btn-primary btn-sm" type="submit"><span class="material-symbols-outlined" aria-hidden="true">chat</span>Ajak kolaborasi</button></form></div>
+      </article>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="recommendation-inline-empty"><span class="material-symbols-outlined" aria-hidden="true">group_off</span><p>{{ people_result.reason }}</p><a href="{% url 'people-search' %}">Jelajahi komunitas</a></div>
+    {% endif %}
+  </section>
+
+  <section class="recommendation-insights" aria-labelledby="recommendation-insights-title">
+    <div class="recommendation-subheading"><div><span class="recommendation-section-kicker">PETA KOMPETENSI</span><h2 id="recommendation-insights-title">Langkah berikutnya dimulai dari skill</h2><p>Lihat hubungan keterampilanmu dengan kebutuhan peluang, lalu tentukan area untuk berkembang.</p></div></div>
+    <div class="recommendation-insights-grid">
+      <article class="recommendation-insight-panel recommendation-coverage-panel">
+        <div class="recommendation-insight-title"><span class="recommendation-insight-icon"><span class="material-symbols-outlined" aria-hidden="true">checklist</span></span><div><h3>Kecocokan skill peluang</h3><p>Perbandingan kebutuhan dan skill pada profilmu.</p></div></div>
+        <div class="recommendation-skill-list">
+          {% for item in skill_match_items %}
+          <a class="recommendation-skill-row" href="{{ item.detail_url }}"><span class="recommendation-skill-copy"><strong>{{ item.opportunity.title }}</strong><small>{{ item.matched_skills|length }} dari {{ item.required_skills|length }} skill tercakup</small><span class="recommendation-skill-track"><i style="width:{{ item.skill_match_pct }}%"></i></span></span><b>{{ item.skill_match_pct }}%</b></a>
+          {% empty %}<div class="recommendation-inline-empty"><span class="material-symbols-outlined" aria-hidden="true">bar_chart</span><p>Belum ada perbandingan skill terstruktur untuk peluang yang direkomendasikan.</p></div>{% endfor %}
+        </div>
+      </article>
+      <article class="recommendation-insight-panel recommendation-gaps-panel">
+        <div class="recommendation-insight-title"><span class="recommendation-insight-icon"><span class="material-symbols-outlined" aria-hidden="true">trending_up</span></span><div><h3>Skill untuk dikembangkan</h3><p>Skill yang muncul pada kebutuhan peluang yang cocok.</p></div></div>
+        <div class="recommendation-gap-list">
+          {% for row in skill_gap_rows %}<div class="recommendation-gap-row"><span class="recommendation-gap-mark material-symbols-outlined" aria-hidden="true">add</span><span><strong>{{ row.name }}</strong><small>Dibutuhkan pada {{ row.opportunity_count }} peluang rekomendasi</small></span>{% if row.skill_id %}<a href="{% url 'opportunity-list' %}?skill={{ row.skill_id }}" aria-label="Lihat peluang yang membutuhkan {{ row.name }}"><span class="material-symbols-outlined" aria-hidden="true">arrow_outward</span></a>{% endif %}</div>
+          {% empty %}<div class="recommendation-inline-empty"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span><p>Belum ada kesenjangan skill yang terdeteksi.</p></div>{% endfor %}
+        </div>
+      </article>
+    </div>
+  </section>
+</main>
 {% endblock %}

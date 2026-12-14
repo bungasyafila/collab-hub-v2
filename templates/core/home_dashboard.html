@@ -62,6 +62,7 @@
       {% if user.is_authenticated %}
       <section class="home-section" aria-labelledby="personalized-title">
         <div class="home-section-heading"><div><span class="home-section-kicker">DIPERSONALISASI</span><h2 id="personalized-title">Rekomendasi untuk Kamu</h2><p>Diurutkan dari skill, bidang studi, dan kebutuhan tim yang belum terpenuhi.</p></div><a class="home-text-link" href="{% url 'recommendations' %}">Semua rekomendasi</a></div>
+        <div class="home-personalized-projects">
         {% for item in personalized_projects %}
         <article class="home-project-card personalized-project-card">
           <div class="home-project-icon"><span class="material-symbols-outlined">science</span></div>
@@ -76,10 +77,13 @@
           <a class="home-card-arrow" href="{% url 'project-detail' item.project.slug %}" aria-label="Lihat {{ item.project.title }}"><span class="material-symbols-outlined">north_east</span></a>
         </article>
         {% empty %}<p>Belum ada proyek terbuka yang cocok. Lengkapi skill atau minat profilmu untuk rekomendasi lebih baik.</p>{% endfor %}
+        </div>
         {% if personalized_opportunities %}<h3 class="personalized-list-heading">Peluang Akademik</h3>{% endif %}
+        <div class="home-personalized-rows">
         {% for item in personalized_opportunities %}<a class="home-opportunity-row personalized-opportunity-row" href="{% url 'opportunity-detail' item.opportunity.slug %}"><span class="home-opportunity-icon"><span class="material-symbols-outlined">workspace_premium</span></span><span class="home-opportunity-info"><strong>{{ item.opportunity.title }}</strong><span>{{ item.opportunity.get_category_display }} · {{ item.opportunity.organization }}</span></span><span class="personalized-row-score">{{ item.score_pct }}% cocok</span><span class="material-symbols-outlined home-opportunity-arrow">chevron_right</span></a>{% endfor %}
         {% if personalized_people %}<h3 class="personalized-list-heading">Rekan Kolaborasi yang Melengkapi</h3>{% endif %}
         {% for item in personalized_people %}<a class="home-opportunity-row personalized-person-row" href="{% url 'public-profile' item.user.pk %}"><span class="home-opportunity-icon"><span class="material-symbols-outlined">group</span></span><span class="home-opportunity-info"><strong>{{ item.user.get_full_name|default:item.user.username }}</strong><span>{{ item.user.field_of_study|default:"Bidang akademik belum dicantumkan" }} · Pelengkap: {{ item.complementary_skills|join:", "|default:"belum tercantum" }}</span></span><span class="personalized-row-score">{{ item.score_pct }}% cocok</span><span class="material-symbols-outlined home-opportunity-arrow">chevron_right</span></a>{% endfor %}
+        </div>
       </section>
       {% endif %}
       <section class="home-section" aria-labelledby="home-projects-title">
